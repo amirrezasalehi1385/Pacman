@@ -21,15 +21,46 @@ Each ghost has a unique targeting algorithm inspired by the original Pac-Man gam
 ---
 ## 🚀 How to Run the Game
 
-This is a **release version**, so no building or installation is required.  
-To play:
+Pre-built releases are available for Windows and Linux.
+No compilation is required to run the release versions.
 
-1. Download the ZIP file from the release.  
-2. Extract the contents of the ZIP.  
-3. Double-click `Pacman.exe` (Windows) to start the game.
+### Windows
+1. Download the Windows ZIP from Releases.
+2. Extract the archive.
+3. Run `Pacman.exe`.
 
-> ⚠️ Note: This release is built for **Windows** only.
----
+### Linux
+1. Download the Linux archive from Releases.
+2. Extract the archive.
+3. Install the required dependencies.
+4. Open a terminal in the extracted directory.
+5. Run:
+
+   chmod +x Pacman
+   ./Pacman
+
+## Requirements
+
+- C++17 or newer
+- SDL2
+- CMake
+- A compatible C++ compiler
+
+Supported Platforms:
+- Windows 10/11
+- Linux
+
+## Changelog
+
+### v1.1.0
+- Added Linux support.
+- Improved ghost movement behavior.
+- Fixed collision detection issues.
+- Updated game mechanics.
+- 
+### Build from Source
+The game is developed using C++ and SDL2.
+You can build it from source on both Windows and Linux.
 ## Ghost Movement Algorithm
 
 Each ghost has a different targeting behavior based on Pac-Man's position and direction...
