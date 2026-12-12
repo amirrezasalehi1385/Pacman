@@ -3,6 +3,6 @@
 
 class Blinky : public Ghost {
 public:
-    Blinky();
-    void update(int level,const Pacman& pacman, const Map& map);
+  Blinky();
+  void update(int level, const Pacman &pacman, const Map &map);
 };

@@ -1,69 +1,41 @@
 #include "Inky.h"
 
-Inky::Inky()
-        : Ghost(12, 14, 28, 28) {
-    scatterCorner = {27,33};
-}
+Inky::Inky() : Ghost(12, 14, 28, 28) { scatterCorner = {27, 33}; }
 
-void Inky::update(int level,const Pacman& pacman, const Ghost& blinky, const Map& map) {
-    switch(state) {
-        case WAIT:
-            wait();
-            if(readyToExit) state = EXIT;
-            break;
+void Inky::update(int level, const Pacman &pacman, const Ghost &blinky,
+                  const Map &map) {
+  if (state == CHASE) {
+    const SDL_Rect pac = pacman.getHitbox();
 
-        case EXIT:
-            getOutOfHouse(map);
-            break;
+    int centerX = (pac.x + pac.w / 2) / 16;
+    int centerY = (pac.y + pac.h / 2 - 3 * 16) / 16;
 
-        case CHASE: {
-            int blinkyX = blinky.getCurrentTile().x;
-            int blinkyY = blinky.getCurrentTile().y;
-            int centerX = 0, centerY = 0;
-
-            switch (pacman.getDirection()) {
-                case UP:
-                    centerX = (pacman.getHitbox().x + pacman.getHitbox().w / 2) / 16 - 2;
-                    centerY = (pacman.getHitbox().y + pacman.getHitbox().h / 2 - 3*16) / 16 - 2;
-                    break;
-                case DOWN:
-                    centerX = (pacman.getHitbox().x + pacman.getHitbox().w / 2) / 16;
-                    centerY = (pacman.getHitbox().y + pacman.getHitbox().h / 2 - 3*16) / 16 + 2;
-                    break;
-                case LEFT:
-                    centerX = (pacman.getHitbox().x + pacman.getHitbox().w / 2) / 16 - 2;
-                    centerY = (pacman.getHitbox().y + pacman.getHitbox().h / 2 - 3*16) / 16;
-                    break;
-                case RIGHT:
-                    centerX = (pacman.getHitbox().x + pacman.getHitbox().w / 2) / 16 + 2;
-                    centerY = (pacman.getHitbox().y + pacman.getHitbox().h / 2 - 3*16) / 16;
-                    break;
-                default: break;
-            }
-
-            int vecX = centerX - blinkyX;
-            int vecY = centerY - blinkyY;
-
-            int targetX = centerX + vecX;
-            int targetY = centerY + vecY;
-            setTargetTile(targetX, targetY);
-
-            Ghost::update(level,map);
-            break;
-        }
-
-        case SCATTER:
-            setTargetTile(scatterCorner.x, scatterCorner.y);
-            Ghost::update(level,map);
-            break;
-        case FRIGHTENED :
-            Ghost::update(level,map);
-            break;
-        case EATEN:
-            setTargetTile(13.5, 14);
-
-            Ghost::update(level,map);
-            break;
-
+    switch (pacman.getDirection()) {
+    case UP:
+      centerX -= 2;
+      centerY -= 2;
+      break;
+    case DOWN:
+      centerY += 2;
+      break;
+    case LEFT:
+      centerX -= 2;
+      break;
+    case RIGHT:
+      centerX += 2;
+      break;
+    default:
+      break;
     }
+
+    const SDL_FPoint blinkyTile = blinky.getCurrentTile();
+    const int blinkyX = static_cast<int>(blinkyTile.x);
+    const int blinkyY = static_cast<int>(blinkyTile.y);
+
+    setTargetTile(2 * centerX - blinkyX, 2 * centerY - blinkyY);
+  } else if (state == SCATTER) {
+    setTargetTile(scatterCorner.x, scatterCorner.y);
+  }
+
+  Ghost::update(level, map);
 }

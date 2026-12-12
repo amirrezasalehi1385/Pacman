@@ -9,21 +9,21 @@
 
 class WindowManager {
 public:
-    WindowManager();
-    ~WindowManager();
+  WindowManager();
+  ~WindowManager();
 
-    bool init(const char* title, int width, int height);
-    void clear();
-    void present();
-    SDL_Renderer* getRenderer() const;
+  bool init(const char *title, int width, int height);
+  void clear();
+  void present();
+  SDL_Renderer *getRenderer() const;
 
 private:
-    SDL_Window* window = nullptr;
-    SDL_Renderer* renderer = nullptr;
+  SDL_Window *window = nullptr;
+  SDL_Renderer *renderer = nullptr;
 
-    std::unordered_map<std::string, Mix_Chunk*> sounds;
-    std::unordered_map<std::string, Mix_Music*> musics;
-    std::unordered_map<std::string, int> soundChannels;
+  std::unordered_map<std::string, Mix_Chunk *> sounds;
+  std::unordered_map<std::string, Mix_Music *> musics;
+  std::unordered_map<std::string, int> soundChannels;
 };
 
 #endif

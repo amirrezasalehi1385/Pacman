@@ -1,61 +1,32 @@
+
 cmake_minimum_required(VERSION 3.20)
-project(Pacman)
+
+project(Pacman LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(SDL2_DIR "${PROJECT_SOURCE_DIR}/external/SDL2/x86_64-w64-mingw32")
-set(SDL2_INCLUDE_DIR "${SDL2_DIR}/include")
-set(SDL2_LIB_DIR "${SDL2_DIR}/lib")
+find_package(PkgConfig REQUIRED)
 
-set(SDL2_IMAGE_DIR "${PROJECT_SOURCE_DIR}/external/SDL2_image-2.8.8/x86_64-w64-mingw32")
-set(SDL2_IMAGE_INCLUDE_DIR "${SDL2_IMAGE_DIR}/include")
-set(SDL2_IMAGE_LIB_DIR "${SDL2_IMAGE_DIR}/lib")
-set(SDL2_MIXER_DIR "${PROJECT_SOURCE_DIR}/external/SDL2_mixer-2.0.4/x86_64-w64-mingw32")
-set(SDL2_MIXER_INCLUDE_DIR "${SDL2_MIXER_DIR}/include")
-set(SDL2_MIXER_LIB_DIR "${SDL2_MIXER_DIR}/lib")
-set(SDL2_TTF_DIR "${PROJECT_SOURCE_DIR}/external/SDL2_ttf-2.24.0/x86_64-w64-mingw32")
-set(SDL2_TTF_INCLUDE_DIR "${SDL2_TTF_DIR}/include")
-set(SDL2_TTF_LIB_DIR "${SDL2_TTF_DIR}/lib")
+pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2)
+pkg_check_modules(SDL2_IMAGE REQUIRED IMPORTED_TARGET SDL2_image)
+pkg_check_modules(SDL2_MIXER REQUIRED IMPORTED_TARGET SDL2_mixer)
+pkg_check_modules(SDL2_TTF REQUIRED IMPORTED_TARGET SDL2_ttf)
 
-
-include_directories(
-        ${SDL2_INCLUDE_DIR}
-        ${SDL2_INCLUDE_DIR}/SDL2
-        ${SDL2_IMAGE_INCLUDE_DIR}
-        ${SDL2_MIXER_INCLUDE_DIR}
-        ${SDL2_TTF_INCLUDE_DIR}
-)
-
-add_executable(Pacman main.cpp
+add_executable(Pacman
+        main.cpp
         src/WindowManager.cpp
-        include/WindowManager.h
-        include/TextureManager.h
         src/TextureManager.cpp
-        include/Game.h
         src/Game.cpp
-        include/Map.h
         src/Map.cpp
-        include/Pacman.h
         src/Pacman.cpp
-        include/Ghost.h
-        include/Blinky.h
-        include/Pinky.h
-        include/Inky.h
-        include/Clyde.h
         src/Ghost.cpp
-        include/Direction.h
         src/Blinky.cpp
         src/Pinky.cpp
-        include/GhostState.h
         src/Inky.cpp
         src/Clyde.cpp
-        include/SoundManager.h
         src/SoundManager.cpp
-        include/GameRules.h
-        include/GameState.h
-        include/FruitManager.h
         src/FruitManager.cpp
-        include/GhostType.h
 )
 
 target_include_directories(Pacman PRIVATE
@@ -63,17 +34,8 @@ target_include_directories(Pacman PRIVATE
 )
 
 target_link_libraries(Pacman PRIVATE
-        mingw32
-        ${SDL2_LIB_DIR}/libSDL2main.a
-        ${SDL2_LIB_DIR}/libSDL2.a
-        ${SDL2_IMAGE_LIB_DIR}/libSDL2_image.a
-        ${SDL2_MIXER_LIB_DIR}/libSDL2_mixer.a
-        ${SDL2_TTF_LIB_DIR}/libSDL2_ttf.a
-        setupapi
-        imm32
-        version
-        winmm
-        rpcrt4
+        PkgConfig::SDL2
+        PkgConfig::SDL2_IMAGE
+        PkgConfig::SDL2_MIXER
+        PkgConfig::SDL2_TTF
 )
-
-# target_link_options(Pacman PRIVATE -mwindows)

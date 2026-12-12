@@ -28,11 +28,11 @@
 #ifndef SDL_gamecontroller_h_
 #define SDL_gamecontroller_h_
 
-#include "SDL_stdinc.h"
 #include "SDL_error.h"
+#include "SDL_joystick.h"
 #include "SDL_rwops.h"
 #include "SDL_sensor.h"
-#include "SDL_joystick.h"
+#include "SDL_stdinc.h"
 
 #include "begin_code.h"
 /* Set up for C function definitions, even when using C++ */
@@ -58,50 +58,45 @@ extern "C" {
 struct _SDL_GameController;
 typedef struct _SDL_GameController SDL_GameController;
 
-typedef enum
-{
-    SDL_CONTROLLER_TYPE_UNKNOWN = 0,
-    SDL_CONTROLLER_TYPE_XBOX360,
-    SDL_CONTROLLER_TYPE_XBOXONE,
-    SDL_CONTROLLER_TYPE_PS3,
-    SDL_CONTROLLER_TYPE_PS4,
-    SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO,
-    SDL_CONTROLLER_TYPE_VIRTUAL,
-    SDL_CONTROLLER_TYPE_PS5,
-    SDL_CONTROLLER_TYPE_AMAZON_LUNA,
-    SDL_CONTROLLER_TYPE_GOOGLE_STADIA,
-    SDL_CONTROLLER_TYPE_NVIDIA_SHIELD,
-    SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_LEFT,
-    SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT,
-    SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_PAIR
+typedef enum {
+  SDL_CONTROLLER_TYPE_UNKNOWN = 0,
+  SDL_CONTROLLER_TYPE_XBOX360,
+  SDL_CONTROLLER_TYPE_XBOXONE,
+  SDL_CONTROLLER_TYPE_PS3,
+  SDL_CONTROLLER_TYPE_PS4,
+  SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO,
+  SDL_CONTROLLER_TYPE_VIRTUAL,
+  SDL_CONTROLLER_TYPE_PS5,
+  SDL_CONTROLLER_TYPE_AMAZON_LUNA,
+  SDL_CONTROLLER_TYPE_GOOGLE_STADIA,
+  SDL_CONTROLLER_TYPE_NVIDIA_SHIELD,
+  SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_LEFT,
+  SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT,
+  SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_PAIR
 } SDL_GameControllerType;
 
-typedef enum
-{
-    SDL_CONTROLLER_BINDTYPE_NONE = 0,
-    SDL_CONTROLLER_BINDTYPE_BUTTON,
-    SDL_CONTROLLER_BINDTYPE_AXIS,
-    SDL_CONTROLLER_BINDTYPE_HAT
+typedef enum {
+  SDL_CONTROLLER_BINDTYPE_NONE = 0,
+  SDL_CONTROLLER_BINDTYPE_BUTTON,
+  SDL_CONTROLLER_BINDTYPE_AXIS,
+  SDL_CONTROLLER_BINDTYPE_HAT
 } SDL_GameControllerBindType;
 
 /**
  *  Get the SDL joystick layer binding for this controller button/axis mapping
  */
-typedef struct SDL_GameControllerButtonBind
-{
-    SDL_GameControllerBindType bindType;
-    union
-    {
-        int button;
-        int axis;
-        struct {
-            int hat;
-            int hat_mask;
-        } hat;
-    } value;
+typedef struct SDL_GameControllerButtonBind {
+  SDL_GameControllerBindType bindType;
+  union {
+    int button;
+    int axis;
+    struct {
+      int hat;
+      int hat_mask;
+    } hat;
+  } value;
 
 } SDL_GameControllerButtonBind;
-
 
 /**
  *  To count the number of game controllers in the system for the following:
@@ -116,21 +111,23 @@ typedef struct SDL_GameControllerButtonBind
  *  }
  *  ```
  *
- *  Using the SDL_HINT_GAMECONTROLLERCONFIG hint or the SDL_GameControllerAddMapping() you can add support for controllers SDL is unaware of or cause an existing controller to have a different binding. The format is:
- *  guid,name,mappings
+ *  Using the SDL_HINT_GAMECONTROLLERCONFIG hint or the
+ * SDL_GameControllerAddMapping() you can add support for controllers SDL is
+ * unaware of or cause an existing controller to have a different binding. The
+ * format is: guid,name,mappings
  *
- *  Where GUID is the string value from SDL_JoystickGetGUIDString(), name is the human readable string for the device and mappings are controller mappings to joystick ones.
- *  Under Windows there is a reserved GUID of "xinput" that covers any XInput devices.
- *  The mapping format for joystick is:
- *      bX - a joystick button, index X
- *      hX.Y - hat X with value Y
- *      aX - axis X of the joystick
- *  Buttons can be used as a controller axis and vice versa.
+ *  Where GUID is the string value from SDL_JoystickGetGUIDString(), name is the
+ * human readable string for the device and mappings are controller mappings to
+ * joystick ones. Under Windows there is a reserved GUID of "xinput" that covers
+ * any XInput devices. The mapping format for joystick is: bX - a joystick
+ * button, index X hX.Y - hat X with value Y aX - axis X of the joystick Buttons
+ * can be used as a controller axis and vice versa.
  *
  *  This string shows an example of a valid mapping for a controller
  *
  * ```c
- * "03000000341a00003608000000000000,PS3 Controller,a:b1,b:b2,y:b3,x:b0,start:b9,guide:b12,back:b8,dpup:h0.1,dpleft:h0.8,dpdown:h0.4,dpright:h0.2,leftshoulder:b4,rightshoulder:b5,leftstick:b10,rightstick:b11,leftx:a0,lefty:a1,rightx:a2,righty:a3,lefttrigger:b6,righttrigger:b7",
+ * "03000000341a00003608000000000000,PS3
+ * Controller,a:b1,b:b2,y:b3,x:b0,start:b9,guide:b12,back:b8,dpup:h0.1,dpleft:h0.8,dpdown:h0.4,dpright:h0.2,leftshoulder:b4,rightshoulder:b5,leftstick:b10,rightstick:b11,leftx:a0,lefty:a1,rightx:a2,righty:a3,lefttrigger:b6,righttrigger:b7",
  * ```
  */
 
@@ -162,14 +159,17 @@ typedef struct SDL_GameControllerButtonBind
  * \sa SDL_GameControllerAddMappingsFromFile
  * \sa SDL_GameControllerMappingForGUID
  */
-extern DECLSPEC int SDLCALL SDL_GameControllerAddMappingsFromRW(SDL_RWops * rw, int freerw);
+extern DECLSPEC int SDLCALL SDL_GameControllerAddMappingsFromRW(SDL_RWops *rw,
+                                                                int freerw);
 
 /**
- *  Load a set of mappings from a file, filtered by the current SDL_GetPlatform()
+ *  Load a set of mappings from a file, filtered by the current
+ * SDL_GetPlatform()
  *
  *  Convenience macro.
  */
-#define SDL_GameControllerAddMappingsFromFile(file)   SDL_GameControllerAddMappingsFromRW(SDL_RWFromFile(file, "rb"), 1)
+#define SDL_GameControllerAddMappingsFromFile(file)                            \
+  SDL_GameControllerAddMappingsFromRW(SDL_RWFromFile(file, "rb"), 1)
 
 /**
  * Add support for controllers that SDL is unaware of or to cause an existing
@@ -186,7 +186,8 @@ extern DECLSPEC int SDLCALL SDL_GameControllerAddMappingsFromRW(SDL_RWops * rw, 
  * This string shows an example of a valid mapping for a controller:
  *
  * ```c
- * "341a3608000000000000504944564944,Afterglow PS3 Controller,a:b1,b:b2,y:b3,x:b0,start:b9,guide:b12,back:b8,dpup:h0.1,dpleft:h0.8,dpdown:h0.4,dpright:h0.2,leftshoulder:b4,rightshoulder:b5,leftstick:b10,rightstick:b11,leftx:a0,lefty:a1,rightx:a2,righty:a3,lefttrigger:b6,righttrigger:b7"
+ * "341a3608000000000000504944564944,Afterglow PS3
+ * Controller,a:b1,b:b2,y:b3,x:b0,start:b9,guide:b12,back:b8,dpup:h0.1,dpleft:h0.8,dpdown:h0.4,dpright:h0.2,leftshoulder:b4,rightshoulder:b5,leftstick:b10,rightstick:b11,leftx:a0,lefty:a1,rightx:a2,righty:a3,lefttrigger:b6,righttrigger:b7"
  * ```
  *
  * \param mappingString the mapping string
@@ -198,7 +199,8 @@ extern DECLSPEC int SDLCALL SDL_GameControllerAddMappingsFromRW(SDL_RWops * rw, 
  * \sa SDL_GameControllerMapping
  * \sa SDL_GameControllerMappingForGUID
  */
-extern DECLSPEC int SDLCALL SDL_GameControllerAddMapping(const char* mappingString);
+extern DECLSPEC int SDLCALL
+SDL_GameControllerAddMapping(const char *mappingString);
 
 /**
  * Get the number of mappings installed.
@@ -217,7 +219,8 @@ extern DECLSPEC int SDLCALL SDL_GameControllerNumMappings(void);
  *
  * \since This function is available since SDL 2.0.6.
  */
-extern DECLSPEC char * SDLCALL SDL_GameControllerMappingForIndex(int mapping_index);
+extern DECLSPEC char *SDLCALL
+SDL_GameControllerMappingForIndex(int mapping_index);
 
 /**
  * Get the game controller mapping string for a given GUID.
@@ -233,7 +236,8 @@ extern DECLSPEC char * SDLCALL SDL_GameControllerMappingForIndex(int mapping_ind
  * \sa SDL_JoystickGetDeviceGUID
  * \sa SDL_JoystickGetGUID
  */
-extern DECLSPEC char * SDLCALL SDL_GameControllerMappingForGUID(SDL_JoystickGUID guid);
+extern DECLSPEC char *SDLCALL
+SDL_GameControllerMappingForGUID(SDL_JoystickGUID guid);
 
 /**
  * Get the current mapping of a Game Controller.
@@ -252,7 +256,8 @@ extern DECLSPEC char * SDLCALL SDL_GameControllerMappingForGUID(SDL_JoystickGUID
  * \sa SDL_GameControllerAddMapping
  * \sa SDL_GameControllerMappingForGUID
  */
-extern DECLSPEC char * SDLCALL SDL_GameControllerMapping(SDL_GameController *gamecontroller);
+extern DECLSPEC char *SDLCALL
+SDL_GameControllerMapping(SDL_GameController *gamecontroller);
 
 /**
  * Check if the given joystick is supported by the game controller interface.
@@ -291,7 +296,8 @@ extern DECLSPEC SDL_bool SDLCALL SDL_IsGameController(int joystick_index);
  * \sa SDL_GameControllerOpen
  * \sa SDL_IsGameController
  */
-extern DECLSPEC const char *SDLCALL SDL_GameControllerNameForIndex(int joystick_index);
+extern DECLSPEC const char *SDLCALL
+SDL_GameControllerNameForIndex(int joystick_index);
 
 /**
  * Get the implementation dependent path for the game controller.
@@ -310,7 +316,8 @@ extern DECLSPEC const char *SDLCALL SDL_GameControllerNameForIndex(int joystick_
  *
  * \sa SDL_GameControllerPath
  */
-extern DECLSPEC const char *SDLCALL SDL_GameControllerPathForIndex(int joystick_index);
+extern DECLSPEC const char *SDLCALL
+SDL_GameControllerPathForIndex(int joystick_index);
 
 /**
  * Get the type of a game controller.
@@ -323,7 +330,8 @@ extern DECLSPEC const char *SDLCALL SDL_GameControllerPathForIndex(int joystick_
  *
  * \since This function is available since SDL 2.0.12.
  */
-extern DECLSPEC SDL_GameControllerType SDLCALL SDL_GameControllerTypeForIndex(int joystick_index);
+extern DECLSPEC SDL_GameControllerType SDLCALL
+SDL_GameControllerTypeForIndex(int joystick_index);
 
 /**
  * Get the mapping of a game controller.
@@ -337,7 +345,8 @@ extern DECLSPEC SDL_GameControllerType SDLCALL SDL_GameControllerTypeForIndex(in
  *
  * \since This function is available since SDL 2.0.9.
  */
-extern DECLSPEC char *SDLCALL SDL_GameControllerMappingForDeviceIndex(int joystick_index);
+extern DECLSPEC char *SDLCALL
+SDL_GameControllerMappingForDeviceIndex(int joystick_index);
 
 /**
  * Open a game controller for use.
@@ -361,7 +370,8 @@ extern DECLSPEC char *SDLCALL SDL_GameControllerMappingForDeviceIndex(int joysti
  * \sa SDL_GameControllerNameForIndex
  * \sa SDL_IsGameController
  */
-extern DECLSPEC SDL_GameController *SDLCALL SDL_GameControllerOpen(int joystick_index);
+extern DECLSPEC SDL_GameController *SDLCALL
+SDL_GameControllerOpen(int joystick_index);
 
 /**
  * Get the SDL_GameController associated with an instance id.
@@ -372,7 +382,8 @@ extern DECLSPEC SDL_GameController *SDLCALL SDL_GameControllerOpen(int joystick_
  *
  * \since This function is available since SDL 2.0.4.
  */
-extern DECLSPEC SDL_GameController *SDLCALL SDL_GameControllerFromInstanceID(SDL_JoystickID joyid);
+extern DECLSPEC SDL_GameController *SDLCALL
+SDL_GameControllerFromInstanceID(SDL_JoystickID joyid);
 
 /**
  * Get the SDL_GameController associated with a player index.
@@ -389,7 +400,8 @@ extern DECLSPEC SDL_GameController *SDLCALL SDL_GameControllerFromInstanceID(SDL
  * \sa SDL_GameControllerGetPlayerIndex
  * \sa SDL_GameControllerSetPlayerIndex
  */
-extern DECLSPEC SDL_GameController *SDLCALL SDL_GameControllerFromPlayerIndex(int player_index);
+extern DECLSPEC SDL_GameController *SDLCALL
+SDL_GameControllerFromPlayerIndex(int player_index);
 
 /**
  * Get the implementation-dependent name for an opened game controller.
@@ -407,7 +419,8 @@ extern DECLSPEC SDL_GameController *SDLCALL SDL_GameControllerFromPlayerIndex(in
  * \sa SDL_GameControllerNameForIndex
  * \sa SDL_GameControllerOpen
  */
-extern DECLSPEC const char *SDLCALL SDL_GameControllerName(SDL_GameController *gamecontroller);
+extern DECLSPEC const char *SDLCALL
+SDL_GameControllerName(SDL_GameController *gamecontroller);
 
 /**
  * Get the implementation-dependent path for an opened game controller.
@@ -424,7 +437,8 @@ extern DECLSPEC const char *SDLCALL SDL_GameControllerName(SDL_GameController *g
  *
  * \sa SDL_GameControllerPathForIndex
  */
-extern DECLSPEC const char *SDLCALL SDL_GameControllerPath(SDL_GameController *gamecontroller);
+extern DECLSPEC const char *SDLCALL
+SDL_GameControllerPath(SDL_GameController *gamecontroller);
 
 /**
  * Get the type of this currently opened controller
@@ -437,7 +451,8 @@ extern DECLSPEC const char *SDLCALL SDL_GameControllerPath(SDL_GameController *g
  *
  * \since This function is available since SDL 2.0.12.
  */
-extern DECLSPEC SDL_GameControllerType SDLCALL SDL_GameControllerGetType(SDL_GameController *gamecontroller);
+extern DECLSPEC SDL_GameControllerType SDLCALL
+SDL_GameControllerGetType(SDL_GameController *gamecontroller);
 
 /**
  * Get the player index of an opened game controller.
@@ -449,7 +464,8 @@ extern DECLSPEC SDL_GameControllerType SDLCALL SDL_GameControllerGetType(SDL_Gam
  *
  * \since This function is available since SDL 2.0.9.
  */
-extern DECLSPEC int SDLCALL SDL_GameControllerGetPlayerIndex(SDL_GameController *gamecontroller);
+extern DECLSPEC int SDLCALL
+SDL_GameControllerGetPlayerIndex(SDL_GameController *gamecontroller);
 
 /**
  * Set the player index of an opened game controller.
@@ -460,7 +476,8 @@ extern DECLSPEC int SDLCALL SDL_GameControllerGetPlayerIndex(SDL_GameController 
  *
  * \since This function is available since SDL 2.0.12.
  */
-extern DECLSPEC void SDLCALL SDL_GameControllerSetPlayerIndex(SDL_GameController *gamecontroller, int player_index);
+extern DECLSPEC void SDLCALL SDL_GameControllerSetPlayerIndex(
+    SDL_GameController *gamecontroller, int player_index);
 
 /**
  * Get the USB vendor ID of an opened controller, if available.
@@ -472,7 +489,8 @@ extern DECLSPEC void SDLCALL SDL_GameControllerSetPlayerIndex(SDL_GameController
  *
  * \since This function is available since SDL 2.0.6.
  */
-extern DECLSPEC Uint16 SDLCALL SDL_GameControllerGetVendor(SDL_GameController *gamecontroller);
+extern DECLSPEC Uint16 SDLCALL
+SDL_GameControllerGetVendor(SDL_GameController *gamecontroller);
 
 /**
  * Get the USB product ID of an opened controller, if available.
@@ -484,7 +502,8 @@ extern DECLSPEC Uint16 SDLCALL SDL_GameControllerGetVendor(SDL_GameController *g
  *
  * \since This function is available since SDL 2.0.6.
  */
-extern DECLSPEC Uint16 SDLCALL SDL_GameControllerGetProduct(SDL_GameController *gamecontroller);
+extern DECLSPEC Uint16 SDLCALL
+SDL_GameControllerGetProduct(SDL_GameController *gamecontroller);
 
 /**
  * Get the product version of an opened controller, if available.
@@ -496,7 +515,8 @@ extern DECLSPEC Uint16 SDLCALL SDL_GameControllerGetProduct(SDL_GameController *
  *
  * \since This function is available since SDL 2.0.6.
  */
-extern DECLSPEC Uint16 SDLCALL SDL_GameControllerGetProductVersion(SDL_GameController *gamecontroller);
+extern DECLSPEC Uint16 SDLCALL
+SDL_GameControllerGetProductVersion(SDL_GameController *gamecontroller);
 
 /**
  * Get the firmware version of an opened controller, if available.
@@ -508,7 +528,8 @@ extern DECLSPEC Uint16 SDLCALL SDL_GameControllerGetProductVersion(SDL_GameContr
  *
  * \since This function is available since SDL 2.24.0.
  */
-extern DECLSPEC Uint16 SDLCALL SDL_GameControllerGetFirmwareVersion(SDL_GameController *gamecontroller);
+extern DECLSPEC Uint16 SDLCALL
+SDL_GameControllerGetFirmwareVersion(SDL_GameController *gamecontroller);
 
 /**
  * Get the serial number of an opened controller, if available.
@@ -521,7 +542,8 @@ extern DECLSPEC Uint16 SDLCALL SDL_GameControllerGetFirmwareVersion(SDL_GameCont
  *
  * \since This function is available since SDL 2.0.14.
  */
-extern DECLSPEC const char * SDLCALL SDL_GameControllerGetSerial(SDL_GameController *gamecontroller);
+extern DECLSPEC const char *SDLCALL
+SDL_GameControllerGetSerial(SDL_GameController *gamecontroller);
 
 /**
  * Check if a controller has been opened and is currently connected.
@@ -536,7 +558,8 @@ extern DECLSPEC const char * SDLCALL SDL_GameControllerGetSerial(SDL_GameControl
  * \sa SDL_GameControllerClose
  * \sa SDL_GameControllerOpen
  */
-extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerGetAttached(SDL_GameController *gamecontroller);
+extern DECLSPEC SDL_bool SDLCALL
+SDL_GameControllerGetAttached(SDL_GameController *gamecontroller);
 
 /**
  * Get the Joystick ID from a Game Controller.
@@ -557,7 +580,8 @@ extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerGetAttached(SDL_GameControlle
  *
  * \since This function is available since SDL 2.0.0.
  */
-extern DECLSPEC SDL_Joystick *SDLCALL SDL_GameControllerGetJoystick(SDL_GameController *gamecontroller);
+extern DECLSPEC SDL_Joystick *SDLCALL
+SDL_GameControllerGetJoystick(SDL_GameController *gamecontroller);
 
 /**
  * Query or change current state of Game Controller events.
@@ -590,26 +614,25 @@ extern DECLSPEC int SDLCALL SDL_GameControllerEventState(int state);
  */
 extern DECLSPEC void SDLCALL SDL_GameControllerUpdate(void);
 
-
 /**
  *  The list of axes available from a controller
  *
- *  Thumbstick axis values range from SDL_JOYSTICK_AXIS_MIN to SDL_JOYSTICK_AXIS_MAX,
- *  and are centered within ~8000 of zero, though advanced UI will allow users to set
- *  or autodetect the dead zone, which varies between controllers.
+ *  Thumbstick axis values range from SDL_JOYSTICK_AXIS_MIN to
+ * SDL_JOYSTICK_AXIS_MAX, and are centered within ~8000 of zero, though advanced
+ * UI will allow users to set or autodetect the dead zone, which varies between
+ * controllers.
  *
  *  Trigger axis values range from 0 to SDL_JOYSTICK_AXIS_MAX.
  */
-typedef enum
-{
-    SDL_CONTROLLER_AXIS_INVALID = -1,
-    SDL_CONTROLLER_AXIS_LEFTX,
-    SDL_CONTROLLER_AXIS_LEFTY,
-    SDL_CONTROLLER_AXIS_RIGHTX,
-    SDL_CONTROLLER_AXIS_RIGHTY,
-    SDL_CONTROLLER_AXIS_TRIGGERLEFT,
-    SDL_CONTROLLER_AXIS_TRIGGERRIGHT,
-    SDL_CONTROLLER_AXIS_MAX
+typedef enum {
+  SDL_CONTROLLER_AXIS_INVALID = -1,
+  SDL_CONTROLLER_AXIS_LEFTX,
+  SDL_CONTROLLER_AXIS_LEFTY,
+  SDL_CONTROLLER_AXIS_RIGHTX,
+  SDL_CONTROLLER_AXIS_RIGHTY,
+  SDL_CONTROLLER_AXIS_TRIGGERLEFT,
+  SDL_CONTROLLER_AXIS_TRIGGERRIGHT,
+  SDL_CONTROLLER_AXIS_MAX
 } SDL_GameControllerAxis;
 
 /**
@@ -632,7 +655,8 @@ typedef enum
  *
  * \sa SDL_GameControllerGetStringForAxis
  */
-extern DECLSPEC SDL_GameControllerAxis SDLCALL SDL_GameControllerGetAxisFromString(const char *str);
+extern DECLSPEC SDL_GameControllerAxis SDLCALL
+SDL_GameControllerGetAxisFromString(const char *str);
 
 /**
  * Convert from an SDL_GameControllerAxis enum to a string.
@@ -648,7 +672,8 @@ extern DECLSPEC SDL_GameControllerAxis SDLCALL SDL_GameControllerGetAxisFromStri
  *
  * \sa SDL_GameControllerGetAxisFromString
  */
-extern DECLSPEC const char* SDLCALL SDL_GameControllerGetStringForAxis(SDL_GameControllerAxis axis);
+extern DECLSPEC const char *SDLCALL
+SDL_GameControllerGetStringForAxis(SDL_GameControllerAxis axis);
 
 /**
  * Get the SDL joystick layer binding for a controller axis mapping.
@@ -679,8 +704,8 @@ SDL_GameControllerGetBindForAxis(SDL_GameController *gamecontroller,
  *
  * \since This function is available since SDL 2.0.14.
  */
-extern DECLSPEC SDL_bool SDLCALL
-SDL_GameControllerHasAxis(SDL_GameController *gamecontroller, SDL_GameControllerAxis axis);
+extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerHasAxis(
+    SDL_GameController *gamecontroller, SDL_GameControllerAxis axis);
 
 /**
  * Get the current state of an axis control on a game controller.
@@ -699,37 +724,42 @@ SDL_GameControllerHasAxis(SDL_GameController *gamecontroller, SDL_GameController
  *
  * \sa SDL_GameControllerGetButton
  */
-extern DECLSPEC Sint16 SDLCALL
-SDL_GameControllerGetAxis(SDL_GameController *gamecontroller, SDL_GameControllerAxis axis);
+extern DECLSPEC Sint16 SDLCALL SDL_GameControllerGetAxis(
+    SDL_GameController *gamecontroller, SDL_GameControllerAxis axis);
 
 /**
  *  The list of buttons available from a controller
  */
-typedef enum
-{
-    SDL_CONTROLLER_BUTTON_INVALID = -1,
-    SDL_CONTROLLER_BUTTON_A,
-    SDL_CONTROLLER_BUTTON_B,
-    SDL_CONTROLLER_BUTTON_X,
-    SDL_CONTROLLER_BUTTON_Y,
-    SDL_CONTROLLER_BUTTON_BACK,
-    SDL_CONTROLLER_BUTTON_GUIDE,
-    SDL_CONTROLLER_BUTTON_START,
-    SDL_CONTROLLER_BUTTON_LEFTSTICK,
-    SDL_CONTROLLER_BUTTON_RIGHTSTICK,
-    SDL_CONTROLLER_BUTTON_LEFTSHOULDER,
-    SDL_CONTROLLER_BUTTON_RIGHTSHOULDER,
-    SDL_CONTROLLER_BUTTON_DPAD_UP,
-    SDL_CONTROLLER_BUTTON_DPAD_DOWN,
-    SDL_CONTROLLER_BUTTON_DPAD_LEFT,
-    SDL_CONTROLLER_BUTTON_DPAD_RIGHT,
-    SDL_CONTROLLER_BUTTON_MISC1,    /* Xbox Series X share button, PS5 microphone button, Nintendo Switch Pro capture button, Amazon Luna microphone button */
-    SDL_CONTROLLER_BUTTON_PADDLE1,  /* Xbox Elite paddle P1 (upper left, facing the back) */
-    SDL_CONTROLLER_BUTTON_PADDLE2,  /* Xbox Elite paddle P3 (upper right, facing the back) */
-    SDL_CONTROLLER_BUTTON_PADDLE3,  /* Xbox Elite paddle P2 (lower left, facing the back) */
-    SDL_CONTROLLER_BUTTON_PADDLE4,  /* Xbox Elite paddle P4 (lower right, facing the back) */
-    SDL_CONTROLLER_BUTTON_TOUCHPAD, /* PS4/PS5 touchpad button */
-    SDL_CONTROLLER_BUTTON_MAX
+typedef enum {
+  SDL_CONTROLLER_BUTTON_INVALID = -1,
+  SDL_CONTROLLER_BUTTON_A,
+  SDL_CONTROLLER_BUTTON_B,
+  SDL_CONTROLLER_BUTTON_X,
+  SDL_CONTROLLER_BUTTON_Y,
+  SDL_CONTROLLER_BUTTON_BACK,
+  SDL_CONTROLLER_BUTTON_GUIDE,
+  SDL_CONTROLLER_BUTTON_START,
+  SDL_CONTROLLER_BUTTON_LEFTSTICK,
+  SDL_CONTROLLER_BUTTON_RIGHTSTICK,
+  SDL_CONTROLLER_BUTTON_LEFTSHOULDER,
+  SDL_CONTROLLER_BUTTON_RIGHTSHOULDER,
+  SDL_CONTROLLER_BUTTON_DPAD_UP,
+  SDL_CONTROLLER_BUTTON_DPAD_DOWN,
+  SDL_CONTROLLER_BUTTON_DPAD_LEFT,
+  SDL_CONTROLLER_BUTTON_DPAD_RIGHT,
+  SDL_CONTROLLER_BUTTON_MISC1,   /* Xbox Series X share button, PS5 microphone
+                                    button, Nintendo Switch Pro capture button,
+                                    Amazon Luna microphone button */
+  SDL_CONTROLLER_BUTTON_PADDLE1, /* Xbox Elite paddle P1 (upper left, facing the
+                                    back) */
+  SDL_CONTROLLER_BUTTON_PADDLE2, /* Xbox Elite paddle P3 (upper right, facing
+                                    the back) */
+  SDL_CONTROLLER_BUTTON_PADDLE3, /* Xbox Elite paddle P2 (lower left, facing the
+                                    back) */
+  SDL_CONTROLLER_BUTTON_PADDLE4, /* Xbox Elite paddle P4 (lower right, facing
+                                    the back) */
+  SDL_CONTROLLER_BUTTON_TOUCHPAD, /* PS4/PS5 touchpad button */
+  SDL_CONTROLLER_BUTTON_MAX
 } SDL_GameControllerButton;
 
 /**
@@ -746,7 +776,8 @@ typedef enum
  *
  * \since This function is available since SDL 2.0.0.
  */
-extern DECLSPEC SDL_GameControllerButton SDLCALL SDL_GameControllerGetButtonFromString(const char *str);
+extern DECLSPEC SDL_GameControllerButton SDLCALL
+SDL_GameControllerGetButtonFromString(const char *str);
 
 /**
  * Convert from an SDL_GameControllerButton enum to a string.
@@ -762,7 +793,8 @@ extern DECLSPEC SDL_GameControllerButton SDLCALL SDL_GameControllerGetButtonFrom
  *
  * \sa SDL_GameControllerGetButtonFromString
  */
-extern DECLSPEC const char* SDLCALL SDL_GameControllerGetStringForButton(SDL_GameControllerButton button);
+extern DECLSPEC const char *SDLCALL
+SDL_GameControllerGetStringForButton(SDL_GameControllerButton button);
 
 /**
  * Get the SDL joystick layer binding for a controller button mapping.
@@ -793,8 +825,8 @@ SDL_GameControllerGetBindForButton(SDL_GameController *gamecontroller,
  *
  * \since This function is available since SDL 2.0.14.
  */
-extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerHasButton(SDL_GameController *gamecontroller,
-                                                             SDL_GameControllerButton button);
+extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerHasButton(
+    SDL_GameController *gamecontroller, SDL_GameControllerButton button);
 
 /**
  * Get the current state of a button on a game controller.
@@ -808,15 +840,16 @@ extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerHasButton(SDL_GameController 
  *
  * \sa SDL_GameControllerGetAxis
  */
-extern DECLSPEC Uint8 SDLCALL SDL_GameControllerGetButton(SDL_GameController *gamecontroller,
-                                                          SDL_GameControllerButton button);
+extern DECLSPEC Uint8 SDLCALL SDL_GameControllerGetButton(
+    SDL_GameController *gamecontroller, SDL_GameControllerButton button);
 
 /**
  * Get the number of touchpads on a game controller.
  *
  * \since This function is available since SDL 2.0.14.
  */
-extern DECLSPEC int SDLCALL SDL_GameControllerGetNumTouchpads(SDL_GameController *gamecontroller);
+extern DECLSPEC int SDLCALL
+SDL_GameControllerGetNumTouchpads(SDL_GameController *gamecontroller);
 
 /**
  * Get the number of supported simultaneous fingers on a touchpad on a game
@@ -824,14 +857,17 @@ extern DECLSPEC int SDLCALL SDL_GameControllerGetNumTouchpads(SDL_GameController
  *
  * \since This function is available since SDL 2.0.14.
  */
-extern DECLSPEC int SDLCALL SDL_GameControllerGetNumTouchpadFingers(SDL_GameController *gamecontroller, int touchpad);
+extern DECLSPEC int SDLCALL SDL_GameControllerGetNumTouchpadFingers(
+    SDL_GameController *gamecontroller, int touchpad);
 
 /**
  * Get the current state of a finger on a touchpad on a game controller.
  *
  * \since This function is available since SDL 2.0.14.
  */
-extern DECLSPEC int SDLCALL SDL_GameControllerGetTouchpadFinger(SDL_GameController *gamecontroller, int touchpad, int finger, Uint8 *state, float *x, float *y, float *pressure);
+extern DECLSPEC int SDLCALL SDL_GameControllerGetTouchpadFinger(
+    SDL_GameController *gamecontroller, int touchpad, int finger, Uint8 *state,
+    float *x, float *y, float *pressure);
 
 /**
  * Return whether a game controller has a particular sensor.
@@ -842,7 +878,8 @@ extern DECLSPEC int SDLCALL SDL_GameControllerGetTouchpadFinger(SDL_GameControll
  *
  * \since This function is available since SDL 2.0.14.
  */
-extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerHasSensor(SDL_GameController *gamecontroller, SDL_SensorType type);
+extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerHasSensor(
+    SDL_GameController *gamecontroller, SDL_SensorType type);
 
 /**
  * Set whether data reporting for a game controller sensor is enabled.
@@ -854,7 +891,8 @@ extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerHasSensor(SDL_GameController 
  *
  * \since This function is available since SDL 2.0.14.
  */
-extern DECLSPEC int SDLCALL SDL_GameControllerSetSensorEnabled(SDL_GameController *gamecontroller, SDL_SensorType type, SDL_bool enabled);
+extern DECLSPEC int SDLCALL SDL_GameControllerSetSensorEnabled(
+    SDL_GameController *gamecontroller, SDL_SensorType type, SDL_bool enabled);
 
 /**
  * Query whether sensor data reporting is enabled for a game controller.
@@ -865,7 +903,8 @@ extern DECLSPEC int SDLCALL SDL_GameControllerSetSensorEnabled(SDL_GameControlle
  *
  * \since This function is available since SDL 2.0.14.
  */
-extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerIsSensorEnabled(SDL_GameController *gamecontroller, SDL_SensorType type);
+extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerIsSensorEnabled(
+    SDL_GameController *gamecontroller, SDL_SensorType type);
 
 /**
  * Get the data rate (number of events per second) of a game controller
@@ -877,7 +916,8 @@ extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerIsSensorEnabled(SDL_GameContr
  *
  * \since This function is available since SDL 2.0.16.
  */
-extern DECLSPEC float SDLCALL SDL_GameControllerGetSensorDataRate(SDL_GameController *gamecontroller, SDL_SensorType type);
+extern DECLSPEC float SDLCALL SDL_GameControllerGetSensorDataRate(
+    SDL_GameController *gamecontroller, SDL_SensorType type);
 
 /**
  * Get the current state of a game controller sensor.
@@ -893,7 +933,9 @@ extern DECLSPEC float SDLCALL SDL_GameControllerGetSensorDataRate(SDL_GameContro
  *
  * \since This function is available since SDL 2.0.14.
  */
-extern DECLSPEC int SDLCALL SDL_GameControllerGetSensorData(SDL_GameController *gamecontroller, SDL_SensorType type, float *data, int num_values);
+extern DECLSPEC int SDLCALL SDL_GameControllerGetSensorData(
+    SDL_GameController *gamecontroller, SDL_SensorType type, float *data,
+    int num_values);
 
 /**
  * Get the current state of a game controller sensor with the timestamp of the
@@ -912,7 +954,9 @@ extern DECLSPEC int SDLCALL SDL_GameControllerGetSensorData(SDL_GameController *
  *
  * \since This function is available since SDL 2.26.0.
  */
-extern DECLSPEC int SDLCALL SDL_GameControllerGetSensorDataWithTimestamp(SDL_GameController *gamecontroller, SDL_SensorType type, Uint64 *timestamp, float *data, int num_values);
+extern DECLSPEC int SDLCALL SDL_GameControllerGetSensorDataWithTimestamp(
+    SDL_GameController *gamecontroller, SDL_SensorType type, Uint64 *timestamp,
+    float *data, int num_values);
 
 /**
  * Start a rumble effect on a game controller.
@@ -932,7 +976,9 @@ extern DECLSPEC int SDLCALL SDL_GameControllerGetSensorDataWithTimestamp(SDL_Gam
  *
  * \sa SDL_GameControllerHasRumble
  */
-extern DECLSPEC int SDLCALL SDL_GameControllerRumble(SDL_GameController *gamecontroller, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble, Uint32 duration_ms);
+extern DECLSPEC int SDLCALL SDL_GameControllerRumble(
+    SDL_GameController *gamecontroller, Uint16 low_frequency_rumble,
+    Uint16 high_frequency_rumble, Uint32 duration_ms);
 
 /**
  * Start a rumble effect in the game controller's triggers.
@@ -957,7 +1003,9 @@ extern DECLSPEC int SDLCALL SDL_GameControllerRumble(SDL_GameController *gamecon
  *
  * \sa SDL_GameControllerHasRumbleTriggers
  */
-extern DECLSPEC int SDLCALL SDL_GameControllerRumbleTriggers(SDL_GameController *gamecontroller, Uint16 left_rumble, Uint16 right_rumble, Uint32 duration_ms);
+extern DECLSPEC int SDLCALL SDL_GameControllerRumbleTriggers(
+    SDL_GameController *gamecontroller, Uint16 left_rumble, Uint16 right_rumble,
+    Uint32 duration_ms);
 
 /**
  * Query whether a game controller has an LED.
@@ -968,7 +1016,8 @@ extern DECLSPEC int SDLCALL SDL_GameControllerRumbleTriggers(SDL_GameController 
  *
  * \since This function is available since SDL 2.0.14.
  */
-extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerHasLED(SDL_GameController *gamecontroller);
+extern DECLSPEC SDL_bool SDLCALL
+SDL_GameControllerHasLED(SDL_GameController *gamecontroller);
 
 /**
  * Query whether a game controller has rumble support.
@@ -981,7 +1030,8 @@ extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerHasLED(SDL_GameController *ga
  *
  * \sa SDL_GameControllerRumble
  */
-extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerHasRumble(SDL_GameController *gamecontroller);
+extern DECLSPEC SDL_bool SDLCALL
+SDL_GameControllerHasRumble(SDL_GameController *gamecontroller);
 
 /**
  * Query whether a game controller has rumble support on triggers.
@@ -994,7 +1044,8 @@ extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerHasRumble(SDL_GameController 
  *
  * \sa SDL_GameControllerRumbleTriggers
  */
-extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerHasRumbleTriggers(SDL_GameController *gamecontroller);
+extern DECLSPEC SDL_bool SDLCALL
+SDL_GameControllerHasRumbleTriggers(SDL_GameController *gamecontroller);
 
 /**
  * Update a game controller's LED color.
@@ -1007,7 +1058,8 @@ extern DECLSPEC SDL_bool SDLCALL SDL_GameControllerHasRumbleTriggers(SDL_GameCon
  *
  * \since This function is available since SDL 2.0.14.
  */
-extern DECLSPEC int SDLCALL SDL_GameControllerSetLED(SDL_GameController *gamecontroller, Uint8 red, Uint8 green, Uint8 blue);
+extern DECLSPEC int SDLCALL SDL_GameControllerSetLED(
+    SDL_GameController *gamecontroller, Uint8 red, Uint8 green, Uint8 blue);
 
 /**
  * Send a controller specific effect packet
@@ -1020,7 +1072,8 @@ extern DECLSPEC int SDLCALL SDL_GameControllerSetLED(SDL_GameController *gamecon
  *
  * \since This function is available since SDL 2.0.16.
  */
-extern DECLSPEC int SDLCALL SDL_GameControllerSendEffect(SDL_GameController *gamecontroller, const void *data, int size);
+extern DECLSPEC int SDLCALL SDL_GameControllerSendEffect(
+    SDL_GameController *gamecontroller, const void *data, int size);
 
 /**
  * Close a game controller previously opened with SDL_GameControllerOpen().
@@ -1032,7 +1085,8 @@ extern DECLSPEC int SDLCALL SDL_GameControllerSendEffect(SDL_GameController *gam
  *
  * \sa SDL_GameControllerOpen
  */
-extern DECLSPEC void SDLCALL SDL_GameControllerClose(SDL_GameController *gamecontroller);
+extern DECLSPEC void SDLCALL
+SDL_GameControllerClose(SDL_GameController *gamecontroller);
 
 /**
  * Return the sfSymbolsName for a given button on a game controller on Apple
@@ -1046,7 +1100,9 @@ extern DECLSPEC void SDLCALL SDL_GameControllerClose(SDL_GameController *gamecon
  *
  * \sa SDL_GameControllerGetAppleSFSymbolsNameForAxis
  */
-extern DECLSPEC const char* SDLCALL SDL_GameControllerGetAppleSFSymbolsNameForButton(SDL_GameController *gamecontroller, SDL_GameControllerButton button);
+extern DECLSPEC const char *SDLCALL
+SDL_GameControllerGetAppleSFSymbolsNameForButton(
+    SDL_GameController *gamecontroller, SDL_GameControllerButton button);
 
 /**
  * Return the sfSymbolsName for a given axis on a game controller on Apple
@@ -1060,8 +1116,9 @@ extern DECLSPEC const char* SDLCALL SDL_GameControllerGetAppleSFSymbolsNameForBu
  *
  * \sa SDL_GameControllerGetAppleSFSymbolsNameForButton
  */
-extern DECLSPEC const char* SDLCALL SDL_GameControllerGetAppleSFSymbolsNameForAxis(SDL_GameController *gamecontroller, SDL_GameControllerAxis axis);
-
+extern DECLSPEC const char *SDLCALL
+SDL_GameControllerGetAppleSFSymbolsNameForAxis(
+    SDL_GameController *gamecontroller, SDL_GameControllerAxis axis);
 
 /* Ends C function definitions when using C++ */
 #ifdef __cplusplus

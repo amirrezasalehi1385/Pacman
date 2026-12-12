@@ -7,13 +7,13 @@
 
 class TextureManager {
 public:
-    TextureManager(SDL_Renderer* renderer);
-    ~TextureManager();
+  TextureManager(SDL_Renderer *renderer);
+  ~TextureManager();
 
-    SDL_Texture* loadTexture(const std::string& path);
-    void clear();
+  SDL_Texture *loadTexture(const std::string &path);
+  void clear();
 
 private:
-    SDL_Renderer* renderer;
-    std::map<std::string, SDL_Texture*> textures;
+  SDL_Renderer *renderer;
+  std::map<std::string, SDL_Texture *> textures;
 };
