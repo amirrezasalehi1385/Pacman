@@ -18,6 +18,7 @@ public:
   bool ghostEaten;
   bool endOfFrightening;
   float initialTileX;
+  float elroyBoost = 1.0f;
   float initialTileY;
   bool visible = true;
   bool returningSoundPlaying = false;

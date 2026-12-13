@@ -20,13 +20,24 @@ Direction nextDir = STOP;
 
 Map *gameMap;
 Pacman *pacman;
-
+Uint32 pauseStart = 0;
 Blinky *blinky;
 Pinky *pinky;
 Inky *inky;
+bool extraLifeGiven = false;
 Clyde *clyde;
 int dotsAtLifeStart = 0;
 bool afterDeath = false;
+float pacmanStepBudget = 0.0f;
+
+static float pacmanSpeedFactor(int level, bool frightened) {
+  float percent;
+  if (level == 1)       percent = frightened ? 90.0f : 80.0f;
+  else if (level <= 4)  percent = frightened ? 95.0f : 90.0f;
+  else if (level <= 20) percent = 100.0f;
+  else                  percent = 90.0f;
+  return percent / 80.0f;
+}
 
 // 1. Constructor & Destructor
 Game::~Game() {
@@ -272,7 +283,7 @@ void Game::update() {
   fruitManager.update(pacman->getDotsEaten() % 240, pacman->getHitbox(),
                       fruitsScore);
 
-  if (pacman->getDotsEaten() >= 240 * currentLevel && !levelComplete) {
+  if (pacman->getDotsEaten() + pacman->getBigDotsEaten() >= 244 * currentLevel && !levelComplete) {
     for (auto g : ghosts) {
       g->visible = false;
     }
@@ -309,7 +320,14 @@ void Game::updatePacman() {
 
   if (isReady && !isGhostScoreShowing) {
     pacman->update();
-    pacman->move(gameMap, GameRules::PACMAN_SPEED);
+
+    pacmanStepBudget += GameRules::PACMAN_SPEED *
+                        pacmanSpeedFactor(currentLevel, frightenedUntil != 0);
+
+    while (pacmanStepBudget >= 1.0f) {
+      pacman->move(gameMap, 1.0f);
+      pacmanStepBudget -= 1.0f;
+    }
   }
 
   if (pacman->ateBigDot) {
@@ -506,12 +524,12 @@ void Game::updateScore() {
                   (pacman->getBigDotsEaten() * GameRules::BIG_DOTS_SCORE);
   int newScore = dotsScore + ghostScore + fruitsScore;
 
-  static int lastExtraLifeScore = 0;
-  if (newScore / 10000 > lastExtraLifeScore / 10000) {
+  if (!extraLifeGiven && newScore >= 10000) {
+    extraLifeGiven = true;
     lives++;
-    lastExtraLifeScore = newScore;
     SoundManager::get().playOnce("extra_life");
   }
+
   if (newScore > highScore) {
     highScore = newScore;
     saveHighScore();
@@ -519,43 +537,29 @@ void Game::updateScore() {
   setScore(newScore);
 }
 void Game::updateSirenSound() {
-  std::string targetSiren;
+  bool quiet = frightenedUntil != 0;
+  for (auto g : ghosts)
+    if (g->getState() == EATEN) quiet = true;
 
-  switch (eloryIndex) {
-  case 0:
-    targetSiren = "siren";
-    break;
-  case 1:
-    targetSiren = "siren1";
-    break;
-  case 2:
-    targetSiren = "siren2";
-    break;
-  default:
-    targetSiren = "siren";
-    break;
+  if (quiet) {
+    if (!currentSiren.empty()) SoundManager::get().stop(currentSiren);
+    currentSiren = "";
+    return;
   }
-  if (currentSiren != targetSiren) {
-    if (!currentSiren.empty() && SoundManager::get().isPlaying(currentSiren)) {
-      SoundManager::get().stop(currentSiren);
-    }
-    SoundManager::get().play(targetSiren, -1);
-    currentSiren = targetSiren;
+
+  const std::string target = eloryIndex == 2 ? "siren2" :
+                             eloryIndex == 1 ? "siren1" : "siren";
+
+  if (currentSiren != target || !SoundManager::get().isPlaying(target)) {
+    if (!currentSiren.empty()) SoundManager::get().stop(currentSiren);
+    SoundManager::get().play(target, -1);
+    currentSiren = target;
   }
 }
 void Game::updateCruiseElroy() {
-  int dotsLeft = gameMap->totalDots - pacman->getDotsEaten();
-
-  if (dotsLeft <= 20 && dotsLeft > 10) {
-    eloryIndex = 1;
-    blinky->setNormalSpeed(GameRules::GHOST_SPEED_CRUISE_ELROY_1);
-  } else if (dotsLeft <= 10) {
-    eloryIndex = 2;
-    blinky->setNormalSpeed(GameRules::GHOST_SPEED_CRUISE_ELROY_2);
-  } else {
-    eloryIndex = 0;
-    blinky->setNormalSpeed(GameRules::GHOST_SPEED_NORMAL);
-  }
+  const int dotsLeft = 240 * currentLevel - pacman->getDotsEaten();
+  eloryIndex = dotsLeft <= 10 ? 2 : (dotsLeft <= 20 ? 1 : 0);
+  blinky->elroyBoost = eloryIndex == 2 ? 1.13f : (eloryIndex == 1 ? 1.07f : 1.0f);
 }
 
 // 5. Ghost AI & Behavior
@@ -616,7 +620,7 @@ void Game::renderScore() {
   int screenWidth = GameRules::MAP_WIDTH_TILES * tileSize;
 
   TTF_Font *bigFont =
-      TTF_OpenFont("assets/fonts/Emulogic-zrEw.ttf", 16); // فونت بزرگتر
+      TTF_OpenFont("assets/fonts/Emulogic-zrEw.ttf", 16);
   if (bigFont) {
     std::string highScoreLabel = "HIGH SCORE";
     SDL_Surface *labelSurface =
@@ -906,12 +910,17 @@ void Game::startGame() {
 }
 void Game::pauseGame() {
   if (currentState == GameState::PLAYING) {
+    pauseStart = SDL_GetTicks();
     currentState = GameState::PAUSED;
     SoundManager::get().stopAll();
   }
 }
 void Game::resumeGame() {
   if (currentState == GameState::PAUSED) {
+    const Uint32 paused = SDL_GetTicks() - pauseStart;
+    modeStartTime += paused;
+    if (frightenedUntil != 0) frightenedUntil += paused;
+    ghostScoreFreezeStart += paused;
     currentState = GameState::PLAYING;
   }
 }
@@ -947,7 +956,6 @@ void Game::handleLevelComplete() {
 }
 void Game::startNextLevel() {
   currentLevel++;
-  lives = 3;
   dotsAtLifeStart = pacman->getDotsEaten();
   afterDeath = false;
   if (currentLevel > 255) {
@@ -1019,6 +1027,7 @@ void Game::resetPacmanPosition() {
 void Game::resetGame() {
   dotsAtLifeStart = 0;
   afterDeath = false;
+  extraLifeGiven = false;
   currentLevel = 1;
   lives = 3;
   score = 0;
@@ -1057,6 +1066,7 @@ void Game::resetGame() {
   clyde->readyToExit = false;
 
   //    SoundManager::get().playOnce("beginning");
+  updateFrightenedTimeForLevel();
 }
 
 // 9. Event Handlers

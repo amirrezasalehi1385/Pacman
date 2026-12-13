@@ -120,94 +120,57 @@ void Pacman::handleInput(const SDL_Event &event) {
   }
 }
 //======================Movements and animations============================
-void Pacman::move(Map *map, float speed) {
-  SDL_Rect testHitbox = hitbox;
-  SDL_Point nextTile = getTile();
-  int mapWidth = 28 * 16;
+void Pacman::move(Map* map, float) {
+  const int cx = (rect.x + rect.w / 2 + 448) % 448;
+  const int cy = rect.y + rect.h / 2 - 48;
+  const int tx = cx / 16, ty = cy / 16;
+  const bool midX = cx % 16 == 8, midY = cy % 16 == 8;
 
-  switch (nextDir) {
-  case UP:
-    testHitbox.y -= speed;
-    nextTile.y -= 1;
-    break;
-  case DOWN:
-    testHitbox.y += speed;
-    nextTile.y += 1;
-    break;
-  case LEFT:
-    testHitbox.x -= speed;
-    nextTile.x -= 1;
-    break;
-  case RIGHT:
-    testHitbox.x += speed;
-    nextTile.x += 1;
-    break;
-  default:
-    break;
-  }
-
-  if (nextDir != STOP && !map->checkCollision(testHitbox) &&
-      !Map::isInGhostHouse(nextTile.x, nextTile.y)) {
-    if ((nextDir == UP || nextDir == DOWN) &&
-        Map::isInTunnel(getTile().x, getTile().y)) {
-    } else {
-      currentDir = nextDir;
+  auto canEnter = [&](int x, int y) {
+    if (y == GameRules::TUNNEL_ROW) x = (x + 28) % 28;
+    else if (x < 0 || x >= 28) return false;
+    return map->isWalkable(x, y) && !Map::isInGhostHouse(x, y);
+  };
+  auto blocked = [&](Direction d) {
+    switch (d) {
+      case UP:    return midY && !canEnter(tx, ty - 1);
+      case DOWN:  return midY && !canEnter(tx, ty + 1);
+      case LEFT:  return midX && !canEnter(tx - 1, ty);
+      case RIGHT: return midX && !canEnter(tx + 1, ty);
+      default:    return true;
     }
+  };
+
+  const bool onLane = (nextDir == LEFT || nextDir == RIGHT) ? midY :
+                      (nextDir == UP || nextDir == DOWN) ? midX : false;
+  if (onLane && !blocked(nextDir)) currentDir = nextDir;
+
+  if (currentDir != STOP && !blocked(currentDir)) {
+    if (currentDir == UP) rect.y--;
+    else if (currentDir == DOWN) rect.y++;
+    else if (currentDir == LEFT) rect.x--;
+    else rect.x++;
   }
 
-  SDL_Rect nextHitbox = hitbox;
-  SDL_Point currNextTile = getTile();
-
-  switch (currentDir) {
-  case UP:
-    nextHitbox.y -= speed;
-    currNextTile.y -= 1;
-    break;
-  case DOWN:
-    nextHitbox.y += speed;
-    currNextTile.y += 1;
-    break;
-  case LEFT:
-    nextHitbox.x -= speed;
-    currNextTile.x -= 1;
-    break;
-  case RIGHT:
-    nextHitbox.x += speed;
-    currNextTile.x += 1;
-    break;
-  default:
-    break;
-  }
-
-  if (currentDir != STOP && !map->checkCollision(nextHitbox) &&
-      !Map::isInGhostHouse(currNextTile.x, currNextTile.y)) {
-    rect.x = nextHitbox.x - (rect.w - hitbox.w) / 2;
-    rect.y = nextHitbox.y - (rect.h - hitbox.h) / 2;
-  }
-
-  SDL_Point tile = getTile();
-  if (tile.y >= 0 && tile.y < map->mapGrid.size() && tile.x >= 0 &&
-      tile.x < map->mapGrid[0].size()) {
-    int &cell = map->tileGrid[tile.y][tile.x];
-    if (cell == 21) {
-      setDotsEaten(dotsEaten + 1);
-      cell = 0;
-      if (dotsEaten % 5 == 0)
-        SoundManager::get().playOnce("chomp");
-    } else if (cell == 22) {
-      setBigDotsEaten(bigDotsEaten + 1);
-      cell = 0;
-      ateBigDot = true;
-    }
-  }
-
-  if (rect.x + rect.w < 0) {
-    rect.x = mapWidth - 1;
-  } else if (rect.x > mapWidth) {
-    rect.x = -rect.w + 1;
-  }
-
+  if (rect.x + rect.w / 2 < 0) rect.x += 448;
+  else if (rect.x + rect.w / 2 >= 448) rect.x -= 448;
   updateHitbox();
+
+    SDL_Point tile = getTile();
+    if (tile.y >= 0 && tile.y < map->mapGrid.size() &&
+        tile.x >= 0 && tile.x < map->mapGrid[0].size())
+    {
+      int &cell = map->tileGrid[tile.y][tile.x];
+      if (cell == 21) {
+        setDotsEaten(dotsEaten + 1);
+        cell = 0;
+        if (dotsEaten % 5 == 0) SoundManager::get().playOnce("chomp");
+      } else if (cell == 22) {
+        setBigDotsEaten(bigDotsEaten + 1);
+        cell = 0;
+        ateBigDot = true;
+      }
+    }
 }
 double Pacman::getAngle() const {
   switch (currentDir) {

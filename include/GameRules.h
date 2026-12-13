@@ -5,9 +5,9 @@
 namespace GameRules {
 
 // ------------------- Speeds -------------------
-constexpr float GHOST_SPEED_NORMAL = 1.2f;
-constexpr float GHOST_SPEED_EATEN = 2 * GHOST_SPEED_NORMAL;
-constexpr int PACMAN_SPEED = 2;
+  constexpr int PACMAN_SPEED = 2;
+constexpr float GHOST_SPEED_NORMAL = PACMAN_SPEED / 0.8f;    // 100%
+constexpr float GHOST_SPEED_EATEN = 2.0f * PACMAN_SPEED;
 constexpr float GHOST_SPEED_CRUISE_ELROY_1 = 1.2 * GHOST_SPEED_NORMAL;
 constexpr float GHOST_SPEED_CRUISE_ELROY_2 = 1.3 * GHOST_SPEED_NORMAL;
 
@@ -30,44 +30,28 @@ constexpr int TUNNEL_ROW = 14;
 
 // ------------------- Speed functions -------------------
 inline float getGhostSpeed(int level) {
-  static const float speeds[] = {0.75f, 0.85f, 0.85f, 0.95f, 0.95f, 1.05f,
-                                 1.05f, 1.05f, 1.15f, 1.15f, 1.15f, 1.15f};
-  if (level < 1)
-    level = 1;
-  if (level > 12)
-    level = 12;
-  return speeds[level - 1] * GHOST_SPEED_NORMAL;
+  const float c = level <= 1 ? 0.75f : (level <= 4 ? 0.85f : 0.95f);
+  return GHOST_SPEED_NORMAL * c;
 }
 
 inline float getFrightenedSpeed(int level) {
-  float c;
-  if (level <= 1)
-    c = 0.5f;
-  else if (level <= 4)
-    c = 0.55f;
-  else if (level <= 20)
-    c = 0.6f;
-  else
-    c = 0.0f;
+  const float c = level <= 1 ? 0.5f : (level <= 4 ? 0.55f : 0.6f);
   return GHOST_SPEED_NORMAL * c;
 }
 
 inline Uint32 getFrightenedTime(int level) {
-  if (level == 1)
-    return 6000;
-  if (level >= 2 && level <= 5)
-    return 5000;
-  if (level >= 6 && level <= 10)
-    return 4000;
-  if (level >= 11 && level <= 14)
-    return 3000;
-  if (level >= 15 && level <= 18)
-    return 2000;
-  if (level >= 19 && level <= 21)
-    return 1000;
-  if (level >= 22)
-    return 0;
-  return 6000;
+  static const Uint32 sec[] = {6,5,4,3,2,5,2,2,1,5,2,1,1,3,1,1,0,1};
+  if (level < 1) level = 1;
+  return level <= 18 ? sec[level - 1] * 1000 : 0;
+}
+  inline float getTunnelSpeed(int level) {
+  const float c = level <= 1 ? 0.40f : (level <= 4 ? 0.45f : 0.50f);
+  return GHOST_SPEED_NORMAL * c;
 }
 
-} // namespace GameRules
+  inline bool isSlowTunnel(int x, int y) {
+  return y == TUNNEL_ROW && (x <= 5 || x >= 22);
+}
+
+
+}

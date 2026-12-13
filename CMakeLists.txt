@@ -27,6 +27,7 @@ add_executable(Pacman
         src/Clyde.cpp
         src/SoundManager.cpp
         src/FruitManager.cpp
+        include/WallTiles.h
 )
 
 target_include_directories(Pacman PRIVATE

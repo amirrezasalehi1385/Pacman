@@ -2,7 +2,7 @@
 #include "TextureManager.h"
 #include <ctime>
 #include <random>
-
+#include "WallTiles.h"
 void Map::spawnDots() {
   std::vector<std::pair<int, int>> emptyTiles;
 
@@ -39,13 +39,11 @@ void Map::resetDots() {
     }
   }
 
-  // دوباره spawn کن
   spawnDots();
 }
 
 Map::Map(TextureManager *texManager, SDL_Renderer *rend)
     : textureManager(texManager), renderer(rend) {
-  // تکسچرهای آبی
   std::vector<std::string> texturePathsBlue = {"",
                                                "assets/walls/1.png",
                                                "assets/walls/2.png",
@@ -228,191 +226,31 @@ bool Map::checkCollision(const SDL_Rect &hitbox) const {
 
   return false;
 }
-
 void Map::loadMap(const std::vector<std::vector<int>> &mapData) {
-  mapGrid = mapData;
-  tileGrid.assign(mapGrid.size(), std::vector<int>(mapGrid[0].size(), 0));
+    mapGrid = mapData;
 
-  for (int row = 0; row < mapGrid.size(); ++row) {
-    for (int col = 0; col < mapGrid[row].size(); ++col) {
-      int texIndex = 0;
-      if ((row < 12 || row > 16) || (col < 10 || col > 17)) {
-        if (row == 0 && col == 0)
-          texIndex = 14;
-        else if (row == 0 && col == mapGrid[row].size() - 1)
-          texIndex = 13;
-        else if (row == mapGrid.size() - 1 && col == 0)
-          texIndex = 15;
-        else if (row == mapGrid.size() - 1 && col == mapGrid[row].size() - 1)
-          texIndex = 16;
-        else if (row == 0)
-          texIndex = 8;
-        else if (row == mapGrid.size() - 1)
-          texIndex = 6;
-        else if (col == 0 && mapGrid[row][col + 1] == 0 && row != 14)
-          texIndex = 5;
-        else if (col == mapGrid[row].size() - 1 && mapGrid[row][col - 1] == 0 &&
-                 row != 14)
-          texIndex = 7;
-        else if (col == 0 && mapGrid[row][col + 1] == 1 &&
-                 mapGrid[row + 1][col + 1] == 1)
-          texIndex = 25;
-        else if (col == 0 && mapGrid[row][col + 1] == 1 &&
-                 mapGrid[row - 1][col + 1] == 1)
-          texIndex = 28;
-        else if (col == mapGrid[row].size() - 1 && mapGrid[row][col - 1] == 1 &&
-                 mapGrid[row + 1][col - 1] == 1)
-          texIndex = 30;
-        else if (col == mapGrid[row].size() - 1 && mapGrid[row][col - 1] == 1 &&
-                 mapGrid[row - 1][col - 1] == 1)
-          texIndex = 23;
-        else if (col != 0 && col != mapGrid[row].size() - 1 &&
-                 mapGrid[row][col] == 1 && mapGrid[row - 1][col] == 1 &&
-                 mapGrid[row + 1][col] == 1 && mapGrid[row][col + 1] == 1 &&
-                 mapGrid[row][col - 1] == 0)
-          texIndex = 3;
-        else if (col != 0 && col != mapGrid[row].size() - 1 &&
-                 mapGrid[row][col] == 1 && mapGrid[row - 1][col] == 1 &&
-                 mapGrid[row + 1][col] == 1 && mapGrid[row][col + 1] == 0 &&
-                 mapGrid[row][col - 1] == 1)
-          texIndex = 1;
-        else if (col != 0 && col != mapGrid[row].size() - 1 &&
-                 mapGrid[row][col] == 1 && mapGrid[row][col + 1] == 1 &&
-                 mapGrid[row][col - 1] == 0 && mapGrid[row - 1][col] == 0 &&
-                 mapGrid[row + 1][col] == 1)
-          texIndex = 10;
-        else if (col != 0 && col != mapGrid[row].size() - 1 &&
-                 mapGrid[row][col] == 1 && mapGrid[row][col + 1] == 0 &&
-                 mapGrid[row][col - 1] == 1 && mapGrid[row - 1][col] == 0 &&
-                 mapGrid[row + 1][col] == 1)
-          texIndex = 9;
-        else if (col != 0 && col != mapGrid[row].size() - 1 &&
-                 mapGrid[row][col] == 1 && mapGrid[row][col + 1] == 1 &&
-                 mapGrid[row][col - 1] == 0 && mapGrid[row - 1][col] == 1 &&
-                 mapGrid[row + 1][col] == 0)
-          texIndex = 11;
-        else if (col != 0 && col != mapGrid[row].size() - 1 &&
-                 mapGrid[row][col] == 1 && mapGrid[row][col + 1] == 0 &&
-                 mapGrid[row][col - 1] == 1 && mapGrid[row - 1][col] == 1 &&
-                 mapGrid[row + 1][col] == 0)
-          texIndex = 12;
-        else if (col != 0 && col != mapGrid[row].size() - 1 &&
-                 mapGrid[row][col] == 1 && mapGrid[row + 1][col] == 1 &&
-                 mapGrid[row][col + 1] == 1 && mapGrid[row][col - 1] == 1 &&
-                 mapGrid[row - 1][col] == 0)
-          texIndex = 2;
-        else if (col != 0 && col != mapGrid[row].size() - 1 &&
-                 mapGrid[row][col] == 1 && mapGrid[row - 1][col] == 1 &&
-                 mapGrid[row][col + 1] == 1 && mapGrid[row][col - 1] == 1 &&
-                 mapGrid[row + 1][col] == 0)
-          texIndex = 4;
-        else if (col != 0 && col != mapGrid[row].size() - 1 &&
-                 mapGrid[row][col] == 1 && mapGrid[row][col + 1] == 1 &&
-                 mapGrid[row - 1][col] == 1 && mapGrid[row - 1][col + 1] == 0)
-          texIndex = 11;
-        else if (col != 0 && col != mapGrid[row].size() - 1 &&
-                 mapGrid[row][col] == 1 && mapGrid[row][col - 1] == 1 &&
-                 mapGrid[row - 1][col] == 1 && mapGrid[row - 1][col - 1] == 0)
-          texIndex = 12;
-        else if (col != 0 && col != mapGrid[row].size() - 1 &&
-                 mapGrid[row][col] == 1 && mapGrid[row][col + 1] == 1 &&
-                 mapGrid[row + 1][col] == 1 && mapGrid[row + 1][col + 1] == 0)
-          texIndex = 10;
-        else if (col != 0 && col != mapGrid[row].size() - 1 &&
-                 mapGrid[row][col] == 1 && mapGrid[row][col - 1] == 1 &&
-                 mapGrid[row + 1][col] == 1 && mapGrid[row + 1][col - 1] == 0)
-          texIndex = 9;
-        else if (col != 0 && col != (mapGrid[row].size() - 1) &&
-                 mapGrid[row][col] == 1 && mapGrid[row][col - 1] == 1 &&
-                 mapGrid[row + 1][col] == 1 && mapGrid[row + 1][col - 1] == 0)
-          texIndex = 9;
-        else if (col != 0 && col != (mapGrid[row].size() - 1) &&
-                 mapGrid[row][col] == 1 && mapGrid[row][col + 1] == 0 &&
-                 mapGrid[row][col - 1] == 0 && mapGrid[row + 1][col] == 1 &&
-                 mapGrid[row - 1][col] == 1 && col < mapGrid[row].size() / 2)
-          texIndex = 5;
-        else if (col != 0 && col != (mapGrid[row].size() - 1) &&
-                 mapGrid[row][col] == 1 && mapGrid[row][col + 1] == 0 &&
-                 mapGrid[row][col - 1] == 0 && mapGrid[row + 1][col] == 1 &&
-                 mapGrid[row - 1][col] == 1 && col > mapGrid[row].size() / 2)
-          texIndex = 7;
-        else if (mapGrid[row][col] == 1 && mapGrid[row + 1][col] == 2 &&
-                 mapGrid[row - 1][col] == 0)
-          texIndex = 6;
-        else if (mapGrid[row][col] == 1 && mapGrid[row - 1][col] == 2 &&
-                 mapGrid[row + 1][col] == 0)
-          texIndex = 8;
-        else if (col == 0 && mapGrid[row][col] == 1 &&
-                 mapGrid[row][col + 1] == 1 && mapGrid[row - 1][col] == 1 &&
-                 mapGrid[row - 1][col + 1] == 0)
-          texIndex = 15;
-        else if (col == 0 && mapGrid[row][col] == 1 &&
-                 mapGrid[row][col + 1] == 1 && mapGrid[row + 1][col] == 1 &&
-                 mapGrid[row + 1][col + 1] == 0)
-          texIndex = 14;
-        else if (col == mapGrid[row].size() - 1 && mapGrid[row][col] == 1 &&
-                 mapGrid[row][col - 1] == 1 && mapGrid[row - 1][col] == 1 &&
-                 mapGrid[row - 1][col - 1] == 0)
-          texIndex = 16;
-        else if (col == mapGrid[row].size() - 1 && mapGrid[row][col] == 1 &&
-                 mapGrid[row][col - 1] == 1 && mapGrid[row + 1][col] == 1 &&
-                 mapGrid[row + 1][col - 1] == 0)
-          texIndex = 13;
-        else if (mapGrid[row][col] == 1 && mapGrid[row][col - 1] == 2 &&
-                 mapGrid[row][col + 1] == 0)
-          texIndex = 5;
-        else if (mapGrid[row][col] == 1 && mapGrid[row][col - 1] == 0 &&
-                 mapGrid[row][col + 1] == 2)
-          texIndex = 7;
-        if (row == 0 && col > 0 && col < mapGrid[row].size() - 2 &&
-            mapGrid[row + 1][col] == 1 && mapGrid[row + 1][col + 1] == 1) {
-
-          texIndex = 27;
-
-        } else if (row == 0 && col > 0 && mapGrid[row + 1][col] == 1 &&
-                   mapGrid[row + 1][col - 1] == 1) {
-
-          texIndex = 24;
-        }
-      } else {
-        if (row == 12 && col == 10)
-          texIndex = 18;
-        if (row == 16 && col == 10)
-          texIndex = 19;
-        if (row == 12 && col == 17)
-          texIndex = 17;
-        if (row == 16 && col == 17)
-          texIndex = 20;
-        if (row > 12 && row < 16 && col == 10)
-          texIndex = 7;
-        if (row > 12 && row < 16 && col == 17)
-          texIndex = 5;
-        if (row == 12 && (col == 11 || col == 12 || col == 15 || col == 16))
-          texIndex = 6;
-        if (col > 10 && col < 17 && row == 16)
-          texIndex = 8;
-      }
-      if (mapGrid[row][col] == 0 && row == 12 && (col == 13 || col == 14))
-        texIndex = 31;
-      tileGrid[row][col] = texIndex;
-    }
-  }
+    tileGrid.clear();
+    for (const auto &row : WALL_TILES)
+        tileGrid.emplace_back(std::begin(row), std::end(row));
 }
 
 void Map::render() {
+    const bool bigDotVisible = (SDL_GetTicks() / 200) % 2 == 0;
 
-  for (int row = 0; row < tileGrid.size(); ++row) {
-    for (int col = 0; col < tileGrid[row].size(); ++col) {
-      int texIndex = tileGrid[row][col];
-      if (texIndex == 0)
-        continue;
-      SDL_Texture *tex = (*currentTextures)[texIndex];
+    for (int row = 0; row < tileGrid.size(); ++row) {
+        for (int col = 0; col < tileGrid[row].size(); ++col) {
+            int texIndex = tileGrid[row][col];
+            if (texIndex == 0)
+                continue;
+            if (texIndex == 22 && !bigDotVisible)
+                continue;
 
-      SDL_Rect dst{col * tileSize, 3 * tileSize + row * tileSize, tileSize,
-                   tileSize};
-      SDL_RenderCopy(renderer, tex, nullptr, &dst);
+            SDL_Texture *tex = (*currentTextures)[texIndex];
+            SDL_Rect dst{col * tileSize, 3 * tileSize + row * tileSize, tileSize,
+                         tileSize};
+            SDL_RenderCopy(renderer, tex, nullptr, &dst);
+        }
     }
-  }
 }
 void Map::setMazeFlash(bool white) {
   currentTextures = white ? &texturesWhite : &texturesBlue;

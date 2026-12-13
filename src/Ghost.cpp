@@ -163,6 +163,7 @@ void Ghost::reset() {
     currentEye = eyeDown;
   else
     currentEye = eyeUp;
+
 }
 
 // ==================== 4. MAIN UPDATE ====================
@@ -172,6 +173,14 @@ void Ghost::update(int level, const Map &map) {
 
   switch (state) {
   case WAIT: {
+    if (initialTileY <= 11) {
+      state = SCATTER;
+      currentDirection = LEFT;
+      currentTile = {13, 11};
+      pixelsMoved = TILE_SIZE / 2.0f;
+      justExited = true;
+      break;
+    }
     wait();
     static Ghost *doorOwner = nullptr;
     const bool doorFree = (doorOwner == nullptr || doorOwner->state != EXIT);
@@ -189,18 +198,22 @@ void Ghost::update(int level, const Map &map) {
     canGotoGhostHouse = true;
     break;
 
-  case CHASE:
-  case SCATTER:
-    speed = GameRules::getGhostSpeed(level);
-    canGotoGhostHouse = false;
-    updateChaseScatter(map);
-    break;
+    case CHASE:
+    case SCATTER:
+      speed = GameRules::isSlowTunnel(currentTile.x, currentTile.y)
+                  ? GameRules::getTunnelSpeed(level)
+                  : GameRules::getGhostSpeed(level) * elroyBoost;
+      canGotoGhostHouse = false;
+      updateChaseScatter(map);
+      break;
 
-  case FRIGHTENED:
-    speed = GameRules::getFrightenedSpeed(level);
-    canGotoGhostHouse = false;
-    updateFrightened(map);
-    break;
+    case FRIGHTENED:
+      speed = GameRules::isSlowTunnel(currentTile.x, currentTile.y)
+                  ? GameRules::getTunnelSpeed(level)
+                  : GameRules::getFrightenedSpeed(level);
+      canGotoGhostHouse = false;
+      updateFrightened(map);
+      break;
 
   case EATEN: {
     speed = GameRules::GHOST_SPEED_EATEN;
@@ -284,14 +297,14 @@ void Ghost::wait() {
 void Ghost::startExit() {
   state = EXIT;
   posX =
-      rect.x; // همان چیزی که روی صفحه دیده می‌شود
+      rect.x;
   posY = rect.y;
   pixelsMoved = 0.0f;
   currentDirection = STOP;
 }
 
 void Ghost::getOutOfHouse(const Map &) {
-  const float houseSpeed = 1.0f; // پیکسل در هر frame
+  const float houseSpeed = 1.0f;
   const float doorX = 14 * TILE_SIZE - w / 2.0f;
   const float doorY = 11 * TILE_SIZE + 3 * TILE_SIZE + 8 - h / 2.0f;
 
