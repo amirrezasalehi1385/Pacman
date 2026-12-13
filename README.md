@@ -1,8 +1,8 @@
-# Pac-Man
+# Pac-Man Game
 
-A simplified implementation of the classic Pac-Man arcade game using **C++ and SDL2**.
+A simplified implementation of the classic Pac-Man game using C++ and SDL2.
 
-Navigate through the maze, collect dots and fruits, and avoid four ghosts with distinct AI behaviors inspired by the original arcade game.
+Control Pac-Man through a maze, collect dots and fruits, and avoid four ghosts, each with its own targeting algorithm inspired by the original arcade game.
 
 ## Features
 
@@ -10,15 +10,10 @@ Navigate through the maze, collect dots and fruits, and avoid four ghosts with d
 - Four unique ghost AI behaviors
 - Chase and Scatter modes
 - Frightened mode and ghost-eating mechanics
-- Fruit bonus system
 - Level progression
+- Fruit bonus system
 - Sound effects and animations
-- Score and high-score tracking
-- Windows and Linux support
-
-## Screenshots
-
-<!-- Add gameplay screenshots here -->
+- Score tracking
 
 ## Controls
 
@@ -32,35 +27,87 @@ Navigate through the maze, collect dots and fruits, and avoid four ghosts with d
 Pre-built releases are available for Windows and Linux. No compilation is required.
 
 ### Windows
-1. Download the Windows archive from [Releases](../../releases).
+
+1. Download the Windows ZIP from [Releases](../../releases).
 2. Extract the archive.
 3. Run `Pacman.exe`.
 
 ### Linux
+
 1. Download the Linux archive from [Releases](../../releases).
 2. Extract the archive.
 3. Install the required SDL2 runtime dependencies.
-4. Run:
+4. Open a terminal in the extracted directory and run:
 
 ```bash
 chmod +x Pacman
 ./Pacman
 ```
 
+## Requirements
+
+For building from source:
+
+- C++17 or newer
+- SDL2
+- CMake
+- A compatible C++ compiler
+
+**Supported Platforms:** Windows 10/11 and Linux.
+
 ## Ghost AI
 
-Each ghost uses a different targeting strategy:
+Each ghost uses a different targeting strategy.
 
-| Ghost | Behavior |
+### Blinky (Red)
+
+Directly targets Pac-Man's current position.
+
+<img width="335" height="424" alt="Blinky targeting" src="https://github.com/user-attachments/assets/e68007ba-cbb2-48c2-bd4a-69763511093a" />
+
+### Pinky (Pink)
+
+Targets four tiles ahead of Pac-Man's current direction, attempting to intercept him.
+
+<img width="336" height="408" alt="Pinky targeting" src="https://github.com/user-attachments/assets/f9554887-71a0-49b5-a77d-bb71a03b9cb4" />
+
+### Inky (Blue)
+
+Uses both Pac-Man's and Blinky's positions to calculate its target:
+
+1. Finds a tile two steps ahead of Pac-Man.
+2. Calculates the vector from Blinky's position to that tile.
+3. Doubles the vector to determine its target.
+
+<img width="334" height="416" alt="Inky targeting" src="https://github.com/user-attachments/assets/8fa235dc-e681-487c-921b-1a9fb0414465" />
+
+### Clyde (Orange)
+
+Changes behavior based on its distance from Pac-Man:
+
+- At a distance of 8 tiles or more, chases Pac-Man.
+- When closer, retreats to its Scatter corner.
+
+<img width="335" height="423" alt="Clyde targeting" src="https://github.com/user-attachments/assets/6319da20-6ee9-4aec-92ac-b26ff0937376" />
+
+## Ghost States
+
+| State | Description |
 |---|---|
-| **Blinky (Red)** | Targets Pac-Man's current position. |
-| **Pinky (Pink)** | Targets four tiles ahead of Pac-Man. |
-| **Inky (Blue)** | Calculates its target using Pac-Man's and Blinky's positions. |
-| **Clyde (Orange)** | Chases Pac-Man when far away and retreats when close. |
+| WAIT | Remains inside the ghost house. |
+| EXIT | Leaves the ghost house. |
+| CHASE | Pursues Pac-Man using its targeting algorithm. |
+| SCATTER | Moves toward its assigned maze corner. |
+| FRIGHTENED | Moves randomly and can be eaten by Pac-Man. |
+| EATEN | Returns to the ghost house after being eaten. |
+
+## Ghost Modes
+
+Ghosts alternate between Chase and Scatter modes according to a predefined cycle.
 
 ### Scatter Mode
 
-During Scatter mode, each ghost targets a different corner of the maze:
+Each ghost targets a fixed corner:
 
 | Ghost | Target |
 |---|---|
@@ -69,33 +116,28 @@ During Scatter mode, each ghost targets a different corner of the maze:
 | Inky | Bottom-right |
 | Clyde | Bottom-left |
 
-Ghosts alternate between Chase and Scatter modes according to a predefined cycle.
+<img width="333" alt="Scatter mode" src="https://github.com/user-attachments/assets/27a22f78-11a8-4d38-8a74-509052cddcca" />
 
-## Game Mechanics
+### Chase Mode
 
-### Ghost States
+Each ghost uses its own targeting algorithm to pursue Pac-Man.
 
-| State | Description |
-|---|---|
-| WAIT | Waits inside the ghost house. |
-| EXIT | Leaves the ghost house. |
-| CHASE | Pursues Pac-Man. |
-| SCATTER | Moves toward its assigned corner. |
-| FRIGHTENED | Moves randomly and can be eaten. |
-| EATEN | Returns to the ghost house. |
+## Frightened Mode
 
-### Frightened Mode
+Eating a Power Pellet activates Frightened mode for a limited time.
 
-Eating a Power Pellet activates Frightened mode:
+During this mode:
 
-- Ghosts turn blue and move more slowly.
-- Their movement becomes randomized.
-- Pac-Man can eat them.
+- Ghosts turn blue.
+- Ghosts move randomly and slower than usual.
+- Pac-Man can eat ghosts.
 - Near the end of the mode, ghosts flash between blue and white.
+
+<img src="screenshots/ghostFrightened.gif" alt="Frightened Ghost Animation" width="320">
 
 ### Ghost Scoring
 
-Eating consecutive ghosts during the same Frightened period awards increasing points:
+Eating consecutive ghosts during the same Frightened period awards increasing points.
 
 | Ghost | Score |
 |---|---:|
@@ -104,9 +146,13 @@ Eating consecutive ghosts during the same Frightened period awards increasing po
 | 3rd | 800 |
 | 4th | 1600 |
 
-### Fruit System
+The scoring sequence resets when Frightened mode ends.
 
-Fruits appear twice per level, after collecting 70 and 170 dots. Each fruit remains visible for approximately 9–10 seconds.
+## Fruit System
+
+Fruits appear twice per level and provide bonus points when collected.
+
+### Fruit Types
 
 | Level | Fruit | Score |
 |---|---|---:|
@@ -119,22 +165,32 @@ Fruits appear twice per level, after collecting 70 and 170 dots. Each fruit rema
 | 11–12 | Bell | 3000 |
 | 13+ | Key | 5000 |
 
-Collected fruits are displayed in the HUD.
+### Fruit Icons
 
-## Build from Source
+| Fruit | Image |
+|---|---|
+| Cherry | ![Cherry](screenshots/fruits/cherry.png) |
+| Strawberry | ![Strawberry](screenshots/fruits/strawberry.png) |
+| Orange | ![Orange](screenshots/fruits/orange.png) |
+| Apple | ![Apple](screenshots/fruits/apple.png) |
+| Melon | ![Melon](screenshots/fruits/melon.png) |
+| Galaxian | ![Galaxian](screenshots/fruits/galaxian.png) |
+| Bell | ![Bell](screenshots/fruits/bell.png) |
+| Key | ![Key](screenshots/fruits/key.png) |
 
-### Requirements
+### Spawn Mechanics
 
-- C++17 or newer
-- CMake
-- SDL2
-- A compatible C++ compiler
+- First fruit appears after collecting 70 dots.
+- Second fruit appears after collecting 170 dots.
+- Spawn location: Center of the maze.
+- Each fruit remains visible for approximately 9–10 seconds.
 
-Build instructions and dependencies may vary by platform.
+Collected fruits are displayed in the HUD. The last seven collected fruits remain visible during the game session.
 
 ## Changelog
 
 ### v1.1.0
+
 - Added Linux support.
 - Improved ghost movement.
 - Fixed collision detection issues.
@@ -142,4 +198,4 @@ Build instructions and dependencies may vary by platform.
 
 ---
 
-Developed as a learning project using **C++ and SDL2**, inspired by the original Pac-Man arcade game.
+This project was developed as a learning project using C++ and SDL2, with gameplay mechanics inspired by the original Pac-Man arcade game.
