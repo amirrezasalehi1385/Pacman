@@ -34,16 +34,45 @@ Pre-built releases are available for Windows and Linux. No compilation is requir
 
 ### Linux
 
-1. Download the Linux archive from [Releases](../../releases).
-2. Extract the archive.
-3. Install the required SDL2 runtime dependencies.
-4. Open a terminal in the extracted directory and run:
+1. Download the Linux ZIP archive from [Releases](../../releases).
+2. Extract the downloaded archive.
+3. Open a terminal inside the extracted directory.
+
+4. Install the required SDL2 runtime libraries.
+
+**Ubuntu / Debian:**
+
+```bash
+sudo apt update
+sudo apt install libsdl2-2.0-0 libsdl2-image-2.0-0 \
+libsdl2-mixer-2.0-0 libsdl2-ttf-2.0-0
+```
+
+**Fedora:**
+
+```bash
+sudo dnf install SDL2 SDL2_image SDL2_mixer SDL2_ttf
+```
+
+**Arch Linux:**
+
+```bash
+sudo pacman -S sdl2 sdl2_image sdl2_mixer sdl2_ttf
+```
+
+5. Make the executable file runnable:
 
 ```bash
 chmod +x Pacman
+```
+
+6. Launch the game:
+
+```bash
 ./Pacman
 ```
 
+**Note:** No compiler, CMake, or source code is required. All necessary game assets should remain in their original locations relative to the executable.
 ## Requirements
 
 For building from source:
