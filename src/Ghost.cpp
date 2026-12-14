@@ -168,7 +168,7 @@ void Ghost::reset() {
 
 // ==================== 4. MAIN UPDATE ====================
 void Ghost::update(int level, const Map &map) {
-  if (frozen || isFrozenForScore)
+  if (frozen || isFrozenForScore || showingScore)
     return;
 
   switch (state) {
@@ -475,6 +475,9 @@ int Ghost::calculateDistance(int fromX, int fromY, int toX, int toY) const {
 
   return dx * dx + dy * dy;
 }
+static bool isNoUpTile(int x, int y) {
+  return (y == 11 || y == 23) && (x == 12 || x == 15);
+}
 Direction Ghost::findBestDirection(const Map &map) {
   int adjustedTargetX = targetTile.x;
   int adjustedTargetY = targetTile.y;
@@ -498,6 +501,10 @@ Direction Ghost::findBestDirection(const Map &map) {
     if (dir == reverseDir)
       continue;
 
+    if (dir == UP && (state == CHASE || state == SCATTER) &&
+        isNoUpTile(static_cast<int>(currentTile.x),
+                   static_cast<int>(currentTile.y)))
+      continue;
     int nx = currentTile.x + dirs[i].x;
     int ny = currentTile.y + dirs[i].y;
 
@@ -563,19 +570,27 @@ bool Ghost::checkCollisionWithPacman(Pacman *pacman) {
   if (showingScore)
     return false;
 
-  SDL_Rect pacHitbox = pacman->getHitbox();
-  if (SDL_HasIntersection(&hitbox, &pacHitbox)) {
-    if (state == FRIGHTENED) {
-      ghostEaten = true;
-      return true;
-    } else if (state == CHASE || state == SCATTER) {
-      pacman->isAlive = false;
-    }
-    if (state != CHASE && state != SCATTER && state != FRIGHTENED)
-      return false;
-    return true;
-  }
-  return false;
+  if (state != CHASE && state != SCATTER && state != FRIGHTENED)
+    return false;
+
+  const SDL_Rect pac = pacman->getHitbox();
+
+  auto tileX = [](const SDL_Rect &r) {
+    return static_cast<int>((r.x + r.w / 2) / TILE_SIZE);
+  };
+  auto tileY = [](const SDL_Rect &r) {
+    return static_cast<int>((r.y + r.h / 2 - 3 * TILE_SIZE) / TILE_SIZE);
+  };
+
+  if (tileX(hitbox) != tileX(pac) || tileY(hitbox) != tileY(pac))
+    return false;
+
+  if (state == FRIGHTENED)
+    ghostEaten = true;
+  else
+    pacman->isAlive = false;
+
+  return true;
 }
 
 // ==================== 8. SCORE SYSTEM ====================
