@@ -6,3 +6,5 @@ cmake-build-debug/
 *.obj 
 release/
 build/
+/build-release
+/Pacman.desktop
