@@ -1,8 +1,10 @@
 #include "WindowManager.h"
-
+#include <iostream>
 WindowManager::WindowManager() : window(nullptr), renderer(nullptr) {}
 
 WindowManager::~WindowManager() {
+  if (renderer) SDL_DestroyRenderer(renderer);
+  if (window) SDL_DestroyWindow(window);
   for (auto &s : sounds)
     Mix_FreeChunk(s.second);
 
@@ -27,11 +29,40 @@ bool WindowManager::init(const char *title, int width, int height) {
 
   Mix_AllocateChannels(32);
 
-  window =
-      SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                       width, height, SDL_WINDOW_SHOWN);
+  window = SDL_CreateWindow(
+      title,
+      SDL_WINDOWPOS_CENTERED,
+      SDL_WINDOWPOS_CENTERED,
+      width,
+      height,
+      SDL_WINDOW_SHOWN
+  );
 
-  renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+  if (!window) {
+    std::cerr << "Window Error: " << SDL_GetError() << '\n';
+    return false;
+  }
+
+  SDL_Surface* icon = IMG_Load("assets/game.png");
+
+  if (icon) {
+    SDL_SetWindowIcon(window, icon);
+    SDL_FreeSurface(icon);
+  } else {
+    std::cerr << "Icon Error: " << IMG_GetError() << '\n';
+  }
+  renderer = SDL_CreateRenderer(
+      window,
+      -1,
+      SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC
+  );
+
+  if (!renderer) {
+    std::cerr << "Renderer Error: " << SDL_GetError() << '\n';
+    return false;
+  }
+
+  return true;
   return renderer != nullptr;
 }
 
