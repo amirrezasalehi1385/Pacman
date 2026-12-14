@@ -29,7 +29,9 @@ add_executable(Pacman
         src/FruitManager.cpp
         include/WallTiles.h
 )
-
+if(WIN32)
+    target_sources(Pacman PRIVATE app.rc)
+endif()
 target_include_directories(Pacman PRIVATE
         ${PROJECT_SOURCE_DIR}/include
 )
