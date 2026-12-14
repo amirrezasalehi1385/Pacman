@@ -45,7 +45,11 @@ Game::~Game() {
     TTF_CloseFont(font);
     font = nullptr;
   }
+  TTF_Font* hudFont = nullptr;
 
+  CachedText cachedHighScoreLabel;
+  CachedText cachedHighScore;
+  CachedText cachedScore;
   if (pacman) {
     pacman->cleanup();
     delete pacman;
@@ -70,6 +74,7 @@ bool Game::init(const std::string &title, int w, int h) {
   if (!windowManager.init(title.c_str(), w, h))
     return false;
   loadSounds();
+
   gameStartTime = SDL_GetTicks();
   modeStartTime = gameStartTime;
   cycleStarted = true;
@@ -178,16 +183,19 @@ void Game::loadTargetTexture() {
 
 // 3. Game Loop & Main Flow
 void Game::run() {
-  const int FPS = 60;
-  const int frameDelay = 1000 / FPS;
   const float fixedDelta = 1.0f / 60.0f;
-  float accumulator = 0;
+  float accumulator = 0.0f;
+
   Uint32 lastTime = SDL_GetTicks();
 
   while (isRunning) {
     Uint32 now = SDL_GetTicks();
+
     float delta = (now - lastTime) / 1000.0f;
     lastTime = now;
+
+    // Prevent a large catch-up after a stall.
+    delta = std::min(delta, 0.25f);
 
     if (currentState == GameState::PLAYING && isReady) {
       accumulator += delta;
@@ -197,49 +205,22 @@ void Game::run() {
 
     if (currentState == GameState::MENU) {
       renderMenu();
-      SDL_Delay(frameDelay);
       continue;
     }
 
     if (currentState == GameState::PAUSED) {
       renderGame();
-
-      SDL_Color color = {255, 255, 0, 255};
       renderPauseMenu();
       windowManager.present();
-      SDL_Delay(frameDelay);
       continue;
     }
 
     if (currentState == GameState::GAME_OVER) {
       renderGame();
-
-      SDL_Color color = {255, 0, 0, 255};
-      std::string text = "GAME OVER";
-      SDL_Surface *surface = TTF_RenderText_Solid(font, text.c_str(), color);
-      if (surface) {
-        SDL_Texture *texture =
-            SDL_CreateTextureFromSurface(windowManager.getRenderer(), surface);
-        SDL_FreeSurface(surface);
-        int texW, texH;
-        SDL_QueryTexture(texture, nullptr, nullptr, &texW, &texH);
-        int screenWidth = GameRules::MAP_WIDTH_TILES * GameRules::TILE_SIZE;
-        SDL_Rect dstRect = {(screenWidth - texW) / 2, 280, texW, texH};
-        SDL_RenderCopy(windowManager.getRenderer(), texture, nullptr, &dstRect);
-        SDL_DestroyTexture(texture);
-      }
-
       windowManager.present();
-      SDL_Delay(frameDelay);
       continue;
     }
 
-    if (currentState == GameState::PLAYING && isReady) {
-      while (accumulator >= fixedDelta) {
-        update();
-        accumulator -= fixedDelta;
-      }
-    }
     if (!isReady) {
       if (SDL_GetTicks() - readyStartTime >= readyDuration) {
         isReady = true;
@@ -250,29 +231,17 @@ void Game::run() {
       }
 
       renderGame();
-
-      SDL_Color color = {255, 255, 0, 255};
-      std::string text = "READY!";
-      SDL_Surface *surface = TTF_RenderText_Solid(font, text.c_str(), color);
-      if (surface) {
-        SDL_Texture *texture =
-            SDL_CreateTextureFromSurface(windowManager.getRenderer(), surface);
-        SDL_FreeSurface(surface);
-        int texW, texH;
-        SDL_QueryTexture(texture, nullptr, nullptr, &texW, &texH);
-        texW = 7 * 16;
-        int screenWidth = GameRules::MAP_WIDTH_TILES * GameRules::TILE_SIZE;
-        SDL_Rect dstRect = {(screenWidth - texW) / 2,
-                            20 * GameRules::TILE_SIZE - 5, texW, 26};
-        SDL_RenderCopy(windowManager.getRenderer(), texture, nullptr, &dstRect);
-        SDL_DestroyTexture(texture);
-      }
-
       windowManager.present();
-    } else {
-      renderGame();
-      windowManager.present();
+      continue;
     }
+
+    while (accumulator >= fixedDelta) {
+      update();
+      accumulator -= fixedDelta;
+    }
+
+    renderGame();
+    windowManager.present();
   }
 }
 void Game::update() {
@@ -298,6 +267,7 @@ void Game::update() {
   updateGhosts();
   updateFrightened();
 }
+
 void Game::handleEvents() {
   SDL_Event event;
   while (SDL_PollEvent(&event)) {
@@ -351,6 +321,58 @@ void Game::updatePacman() {
     }
   }
 }
+void CachedText::update(
+    SDL_Renderer* renderer,
+    TTF_Font* font,
+    const std::string& newValue,
+    SDL_Color color
+) {
+  if (value == newValue && texture)
+    return;
+
+  if (texture) {
+    SDL_DestroyTexture(texture);
+    texture = nullptr;
+  }
+
+  value = newValue;
+
+  SDL_Surface* surface =
+      TTF_RenderText_Solid(font, value.c_str(), color);
+
+  if (!surface)
+    return;
+
+  texture = SDL_CreateTextureFromSurface(renderer, surface);
+
+  if (texture) {
+    width = surface->w;
+    height = surface->h;
+  }
+
+  SDL_FreeSurface(surface);
+}
+
+void CachedText::render(
+    SDL_Renderer* renderer,
+    const SDL_Rect& destination
+) const {
+  if (texture) {
+    SDL_RenderCopy(renderer, texture, nullptr, &destination);
+  }
+}
+
+void CachedText::cleanup() {
+  if (texture) {
+    SDL_DestroyTexture(texture);
+    texture = nullptr;
+  }
+
+  value.clear();
+  width = 0;
+  height = 0;
+}
+
 void Game::updateGhosts() {
   if (!isReady)
     return;
@@ -410,111 +432,98 @@ void Game::updateGhosts() {
     pinky->update(currentLevel, *pacman, *gameMap);
     clyde->update(currentLevel, *pacman, *gameMap);
   }
-}
-void Game::updateFrightened() {
+}void Game::updateFrightened() {
   Uint32 now = SDL_GetTicks();
 
+  // فریز نمایش امتیاز
   if (isGhostScoreShowing) {
     for (auto g : ghosts) {
-      if (g->isShowingScore()) {
+      if (g->isShowingScore())
         g->updateScoreDisplay();
-      }
     }
 
-    if (now - ghostScoreFreezeStart >= GHOST_SCORE_FREEZE_DURATION) {
+    const Uint32 frozenFor = now - ghostScoreFreezeStart;
+    if (frozenFor >= GHOST_SCORE_FREEZE_DURATION) {
+      if (frightenedUntil != 0) frightenedUntil += frozenFor;
+      modeStartTime += frozenFor;
+
       isGhostScoreShowing = false;
       pacman->isFrozenForGhostScore = false;
-      for (auto g : ghosts) {
+      for (auto g : ghosts)
         g->isFrozenForScore = false;
-      }
     }
     return;
   }
 
-  if (isReady) {
-    for (auto g : ghosts) {
-      if (g->checkCollisionWithPacman(pacman)) {
-        if (g->getState() == FRIGHTENED && !g->isShowingScore()) {
-          int scoreValue;
-          switch (ghostsEatenInThisFrightened) {
-          case 0:
-            scoreValue = 200;
-            break;
-          case 1:
-            scoreValue = 400;
-            break;
-          case 2:
-            scoreValue = 800;
-            break;
-          case 3:
-            scoreValue = 1600;
-            break;
-          default:
-            scoreValue = 200;
-            break;
-          }
-          g->startShowingScore(scoreValue);
-          ghostsEatenInThisFrightened++;
-          ghostScore += scoreValue;
-          SoundManager::get().playOnce("eaten");
+  if (!isReady)
+    return;
 
-          isGhostScoreShowing = true;
-          ghostScoreFreezeStart = now;
+  for (auto g : ghosts) {
+    if (!g->checkCollisionWithPacman(pacman))
+      continue;
+    if (g->getState() != FRIGHTENED || g->isShowingScore())
+      continue;
 
-          pacman->isFrozenForGhostScore = true;
-          for (auto ghost : ghosts) {
-            ghost->isFrozenForScore = true;
-          }
-        }
-      }
+    int scoreValue = 200;
+    if (ghostsEatenInThisFrightened == 1) scoreValue = 400;
+    else if (ghostsEatenInThisFrightened == 2) scoreValue = 800;
+    else if (ghostsEatenInThisFrightened == 3) scoreValue = 1600;
+
+    g->startShowingScore(scoreValue);
+    ghostsEatenInThisFrightened++;
+    ghostScore += scoreValue;
+    SoundManager::get().playOnce("eaten");
+
+    isGhostScoreShowing = true;
+    ghostScoreFreezeStart = now;
+    pacman->isFrozenForGhostScore = true;
+    for (auto other : ghosts)
+      other->isFrozenForScore = other->getState() != EATEN;
+  }
+
+  if (!isGhostScoreShowing) {
+    for (auto g : ghosts)
+      g->updateScoreDisplay();
+  }
+
+  if (frightenedUntil != 0) {
+    Uint32 remaining = frightenedUntil - now;
+
+    if (remaining <= 2000) {
+      for (auto g : ghosts)
+        g->endOfFrightening = true;
     }
 
-    if (!isGhostScoreShowing) {
+    if (remaining == 0 || now > frightenedUntil) {
+      frightenedUntil = 0;
+      ghostsEatenInThisFrightened = 0;
+      SoundManager::get().stop("frightened");
+
       for (auto g : ghosts) {
-        g->updateScoreDisplay();
+        if (g->getState() != EATEN)
+          g->setMode(currentMode);
+        g->endOfFrightening = false;
       }
     }
+  }
 
-    if (frightenedUntil != 0) {
-      Uint32 remaining = frightenedUntil - now;
-
-      if (remaining <= 2000) {
-        for (auto g : ghosts) {
-          g->endOfFrightening = true;
-        }
+  bool anyGhostReturning = false;
+  for (auto g : ghosts) {
+    if (g->canGotoGhostHouse && g->getState() == EATEN) {
+      anyGhostReturning = true;
+      if (!g->returningSoundPlaying) {
+        SoundManager::get().play("returningToHouse", -1);
+        g->returningSoundPlaying = true;
       }
-
-      if (remaining == 0 || now > frightenedUntil) {
-        frightenedUntil = 0;
-        ghostsEatenInThisFrightened = 0;
-        SoundManager::get().stop("frightened");
-
-        for (auto g : ghosts) {
-          if (g->getState() != EATEN)
-            g->setMode(currentMode);
-          g->endOfFrightening = false;
-        }
-      }
+      break;
     }
+  }
 
-    bool anyGhostReturning = false;
+  if (!anyGhostReturning) {
     for (auto g : ghosts) {
-      if (g->canGotoGhostHouse && g->getState() == EATEN) {
-        anyGhostReturning = true;
-        if (!g->returningSoundPlaying) {
-          SoundManager::get().play("returningToHouse", -1);
-          g->returningSoundPlaying = true;
-        }
-        break;
-      }
-    }
-
-    if (!anyGhostReturning) {
-      for (auto g : ghosts) {
-        if (g->returningSoundPlaying) {
-          SoundManager::get().stop("returningToHouse");
-          g->returningSoundPlaying = false;
-        }
+      if (g->returningSoundPlaying) {
+        SoundManager::get().stop("returningToHouse");
+        g->returningSoundPlaying = false;
       }
     }
   }
@@ -574,7 +583,6 @@ void Game::updateGhostSpeedForLevel() {
 }
 void Game::updateFrightenedTimeForLevel() {
   Uint32 newTime = GameRules::getFrightenedTime(currentLevel);
-
   frightenedTime = newTime;
   printf("Level %d - Frightened time: %ums\n", currentLevel, newTime);
 }
@@ -736,11 +744,11 @@ void Game::renderGame() {
   }
 
   gameMap->render();
-  pacman->render(windowManager.getRenderer());
+  if (!isGhostScoreShowing)
+    pacman->render(windowManager.getRenderer());
 
-  if (GameRules::SHOW_DEBUG) {
+  if (GameRules::SHOW_DEBUG)
     renderDebug();
-  }
 
   blinky->render(windowManager.getRenderer());
   pinky->render(windowManager.getRenderer());
@@ -750,10 +758,33 @@ void Game::renderGame() {
   fruitManager.renderHUD(windowManager.getRenderer());
   renderLives();
   renderScore();
+  renderScore();
 
-  if (currentState == GameState::PLAYING && isReady) {
+  if (currentState == GameState::PLAYING && !isReady)
+    renderReady();
+  if (currentState == GameState::PLAYING && isReady)
     renderPauseButton();
-  }
+}
+void Game::renderReady() {
+  if (!font)
+    return;
+
+  SDL_Color yellow = {255, 255, 0, 255};
+  SDL_Surface *surf = TTF_RenderText_Solid(font, "READY!", yellow);
+  if (!surf)
+    return;
+
+  SDL_Texture *tex =
+      SDL_CreateTextureFromSurface(windowManager.getRenderer(), surf);
+  const int h = 16;
+  const int w = surf->w * h / surf->h;
+  SDL_FreeSurface(surf);
+  if (!tex)
+    return;
+
+  SDL_Rect dst = {(448 - w) / 2, 20 * 16, w, h}; // زیر خانه‌ی روح‌ها
+  SDL_RenderCopy(windowManager.getRenderer(), tex, nullptr, &dst);
+  SDL_DestroyTexture(tex);
 }
 void Game::renderMenu() {
   windowManager.clear();
@@ -1074,9 +1105,11 @@ void Game::handlePacmanDeath() {
   isPlayingDeathAnimation = true;
 
   SoundManager::get().stopAll();
+  renderGame();
+  windowManager.present();
+  SDL_Delay(1000);
 
   SoundManager::get().playOnce("death");
-
   isReady = false;
   readyStartTime = SDL_GetTicks();
   pacman->visible = false;

@@ -12,9 +12,25 @@
 #include <SDL2/SDL_ttf.h>
 #include <cstdio>
 #include <string>
+struct CachedText {
+    SDL_Texture* texture = nullptr;
+    std::string value;
+    int width = 0;
+    int height = 0;
 
+    void update(SDL_Renderer* renderer,
+                TTF_Font* font,
+                const std::string& newValue,
+                SDL_Color color);
+
+    void render(SDL_Renderer* renderer,
+                const SDL_Rect& destination) const;
+
+    void cleanup();
+};
 class Game {
 public:
+
   Game();
   ~Game();
 
@@ -46,6 +62,7 @@ public:
   void updateScore();
   void updatePacman();
   void updateGhosts();
+    void renderReady();
   void renderDebug();
   void updateFrightened();
   void handleLevelComplete();
